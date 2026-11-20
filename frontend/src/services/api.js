@@ -46,6 +46,8 @@ api.interceptors.response.use(
 
 export const authAPI = {
   login: (credentials) => api.post('/auth/login', credentials),
+  register: (data) => api.post('/auth/register', data),
+  getSupabaseStatus: () => api.get('/auth/supabase-status'),
   logout: () => api.post('/auth/logout'),
   getMe: () => api.get('/auth/me'),
 };
@@ -103,6 +105,46 @@ export const settingAPI = {
   getPublicSettings: () => api.get('/settings/public'),
   updateSettings: (data) => api.put('/settings', data),
   resetData: () => api.post('/settings/reset'),
+};
+
+export const userPortalAPI = {
+  getDashboard: () => api.get('/user/dashboard'),
+  getTransactions: () => api.get('/user/transactions'),
+  getDepositRequests: () => api.get('/user/deposit-requests'),
+  createDepositRequest: (data) => api.post('/user/deposit-request', data),
+  getWithdrawals: () => api.get('/user/withdrawals'),
+  createWithdrawal: (data) => api.post('/user/withdrawals', data),
+  getBalanceHistory: () => api.get('/user/balance-history'),
+  getRewards: () => api.get('/user/rewards'),
+  redeemReward: (data) => api.post('/user/redeem', data),
+  getNotifications: () => api.get('/user/notifications'),
+  updateProfile: (data) => api.put('/user/profile', data),
+};
+
+export const staffAPI = {
+  getDashboard: () => api.get('/staff/dashboard'),
+  getDepositRequests: (params = {}) => api.get('/staff/deposit-requests', { params }),
+  updateRequestStatus: (id, data) => api.put(`/staff/deposit-requests/${id}/status`, data),
+  weighAndVerify: (id, data) => api.post(`/staff/deposit-requests/${id}/weigh-and-verify`, data),
+  getWarehouseStock: () => api.get('/staff/warehouse-stock'),
+};
+
+export const treasurerAPI = {
+  getDashboard: () => api.get('/treasurer/dashboard'),
+  getWarehouseStock: () => api.get('/treasurer/warehouse-stock'),
+  getPengepul: () => api.get('/treasurer/pengepul'),
+  createPengepul: (data) => api.post('/treasurer/pengepul', data),
+  updatePengepul: (id, data) => api.put(`/treasurer/pengepul/${id}`, data),
+  deletePengepul: (id) => api.delete(`/treasurer/pengepul/${id}`),
+  getSales: () => api.get('/treasurer/sales'),
+  createSale: (data) => api.post('/treasurer/sales', data),
+  getExpenses: () => api.get('/treasurer/expenses'),
+  createExpense: (data) => api.post('/treasurer/expenses', data),
+  deleteExpense: (id) => api.delete(`/treasurer/expenses/${id}`),
+  getProfitDistributions: () => api.get('/treasurer/profit-distributions'),
+  distributeProfit: (data) => api.post('/treasurer/profit-distributions', data),
+  getWithdrawals: () => api.get('/treasurer/withdrawals'),
+  processWithdrawal: (id, data) => api.put(`/treasurer/withdrawals/${id}/process`, data),
 };
 
 export default api;

@@ -5,6 +5,10 @@ import { formatRupiah, formatWeight, formatDateTime } from '../utils/formatters'
 export default function ReceiptModal({ isOpen, onClose, transaction }) {
   if (!isOpen || !transaction) return null;
 
+  const isWithdrawal =
+    transaction.type === 'Penarikan' ||
+    (transaction.payment_status || '').toLowerCase().includes('penarikan');
+
   const handlePrint = () => {
     window.print();
   };
@@ -53,8 +57,12 @@ export default function ReceiptModal({ isOpen, onClose, transaction }) {
             <p className="text-slate-500 font-sans text-xs">
               Jl. Pelita Harapan Indah No. 108, Jakarta Selatan • Hotline: 0811-4455-667
             </p>
-            <div className="mt-3 inline-block px-3 py-1 bg-emerald-50 text-emerald-700 rounded-full font-sans font-bold text-xs uppercase tracking-wider">
-              BUKTI PENERIMAAN SAMPAH
+            <div
+              className={`mt-3 inline-block px-3 py-1 rounded-full font-sans font-bold text-xs uppercase tracking-wider ${
+                isWithdrawal ? 'bg-rose-50 text-rose-700' : 'bg-emerald-50 text-emerald-700'
+              }`}
+            >
+              {isWithdrawal ? 'BUKTI PENARIKAN TABUNGAN' : 'BUKTI PENERIMAAN SAMPAH'}
             </div>
           </div>
 
@@ -78,43 +86,57 @@ export default function ReceiptModal({ isOpen, onClose, transaction }) {
             </div>
           </div>
 
-          {/* Items Table */}
-          <div className="py-4">
-            <table className="w-full text-left">
-              <thead>
-                <tr className="border-b border-slate-300 text-slate-500 text-[11px] uppercase tracking-wider font-sans">
-                  <th className="py-2">Item Sampah</th>
-                  <th className="py-2 text-right">Berat</th>
-                  <th className="py-2 text-right">Harga/kg</th>
-                  <th className="py-2 text-right">Subtotal</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {transaction.items &&
-                  transaction.items.map((item, idx) => (
-                    <tr key={idx} className="py-2">
-                      <td className="py-2">
-                        <div className="font-semibold text-slate-900 font-sans">{item.waste_name}</div>
-                        <div className="text-[10px] text-slate-400 font-sans">{item.category_name}</div>
-                      </td>
-                      <td className="py-2 text-right font-medium">{formatWeight(item.weight)}</td>
-                      <td className="py-2 text-right text-slate-600">{formatRupiah(item.price_per_kg)}</td>
-                      <td className="py-2 text-right font-bold text-slate-900">{formatRupiah(item.subtotal)}</td>
-                    </tr>
-                  ))}
-              </tbody>
-            </table>
-          </div>
+          {/* Items Table or Cash Withdrawal Details */}
+          {isWithdrawal ? (
+            <div className="py-6 text-center my-3 bg-rose-50/60 rounded-xl border border-rose-100 font-sans">
+              <p className="text-xs text-slate-500 mb-1">Nominal Penarikan Saldo Tunai:</p>
+              <p className="text-2xl font-bold font-mono text-rose-600">
+                {formatRupiah(transaction.total_amount)}
+              </p>
+              <p className="text-[11px] text-slate-400 mt-1">Status: Berhasil Dicairkan di Kasir</p>
+            </div>
+          ) : (
+            <div className="py-4">
+              <table className="w-full text-left">
+                <thead>
+                  <tr className="border-b border-slate-300 text-slate-500 text-[11px] uppercase tracking-wider font-sans">
+                    <th className="py-2">Item Sampah</th>
+                    <th className="py-2 text-right">Berat</th>
+                    <th className="py-2 text-right">Harga/kg</th>
+                    <th className="py-2 text-right">Subtotal</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {transaction.items &&
+                    transaction.items.map((item, idx) => (
+                      <tr key={idx} className="py-2">
+                        <td className="py-2">
+                          <div className="font-semibold text-slate-900 font-sans">{item.waste_name}</div>
+                          <div className="text-[10px] text-slate-400 font-sans">{item.category_name}</div>
+                        </td>
+                        <td className="py-2 text-right font-medium">{formatWeight(item.weight)}</td>
+                        <td className="py-2 text-right text-slate-600">{formatRupiah(item.price_per_kg)}</td>
+                        <td className="py-2 text-right font-bold text-slate-900">{formatRupiah(item.subtotal)}</td>
+                      </tr>
+                    ))}
+                </tbody>
+              </table>
+            </div>
+          )}
 
           {/* Totals */}
           <div className="pt-3 pb-4 border-t-2 border-slate-300 font-sans">
-            <div className="flex justify-between items-center py-1 text-slate-600 text-xs">
-              <span>Total Bobot Sampah Disetor:</span>
-              <span className="font-bold font-mono text-sm text-slate-900">{formatWeight(transaction.total_weight)}</span>
-            </div>
+            {!isWithdrawal && (
+              <div className="flex justify-between items-center py-1 text-slate-600 text-xs">
+                <span>Total Bobot Sampah Disetor:</span>
+                <span className="font-bold font-mono text-sm text-slate-900">{formatWeight(transaction.total_weight)}</span>
+              </div>
+            )}
             <div className="flex justify-between items-center py-2 text-base font-bold text-slate-900 border-t border-slate-200 mt-1">
-              <span>TOTAL DITERIMA NASABAH:</span>
-              <span className="text-emerald-700 text-lg font-mono">{formatRupiah(transaction.total_amount)}</span>
+              <span>{isWithdrawal ? 'TOTAL PENARIKAN SALDO:' : 'TOTAL DITERIMA NASABAH:'}</span>
+              <span className={`text-lg font-mono ${isWithdrawal ? 'text-rose-600' : 'text-emerald-700'}`}>
+                {formatRupiah(transaction.total_amount)}
+              </span>
             </div>
           </div>
 

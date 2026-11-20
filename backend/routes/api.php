@@ -7,8 +7,11 @@ use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SettingController;
+use App\Http\Controllers\StaffPortalController;
 use App\Http\Controllers\TransactionController;
+use App\Http\Controllers\TreasurerController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\UserPortalController;
 use App\Http\Controllers\WasteController;
 use App\Http\Middleware\DevelopmentAuthMiddleware;
 use App\Http\Middleware\RoleMiddleware;
@@ -20,7 +23,6 @@ use Illuminate\Support\Facades\Route;
 | Public API Routes
 |--------------------------------------------------------------------------
 */
-
 
 Route::get('/status', function () {
     return response()->json([
@@ -36,6 +38,8 @@ Route::get('/status', function () {
 // Authentication
 Route::prefix('auth')->group(function () {
     Route::post('/login', [AuthController::class, 'login']);
+    Route::post('/register', [AuthController::class, 'register']);
+    Route::get('/supabase-status', [AuthController::class, 'supabaseStatus']);
     Route::post('/logout', [AuthController::class, 'logout']);
 });
 
@@ -57,45 +61,96 @@ Route::middleware([DevelopmentAuthMiddleware::class])->group(function () {
     // Current Authenticated User Profile
     Route::get('/auth/me', [AuthController::class, 'me']);
 
-    // Dashboard Statistics & Visualizations
-    Route::get('/dashboard', [DashboardController::class, 'index']);
+    // Regular User Portal (Dedicated for Customers / Regular Users)
+    Route::prefix('user')->group(function () {
+        Route::get('/dashboard', [UserPortalController::class, 'dashboard']);
+        Route::get('/transactions', [UserPortalController::class, 'transactions']);
+        Route::get('/deposit-requests', [UserPortalController::class, 'getDepositRequests']);
+        Route::post('/deposit-request', [UserPortalController::class, 'storeDepositRequest']);
+        Route::get('/withdrawals', [UserPortalController::class, 'getWithdrawals']);
+        Route::post('/withdrawals', [UserPortalController::class, 'storeWithdrawal']);
+        Route::get('/balance-history', [UserPortalController::class, 'getBalanceHistory']);
+        Route::get('/rewards', [UserPortalController::class, 'getRewards']);
+        Route::post('/redeem', [UserPortalController::class, 'redeemReward']);
+        Route::get('/notifications', [UserPortalController::class, 'getNotifications']);
+        Route::put('/profile', [UserPortalController::class, 'updateProfile']);
+    });
 
-    // Categories
+    // Public / Shared Catalog (accessible to all authenticated roles)
     Route::get('/categories', [CategoryController::class, 'index']);
     Route::get('/categories/{id}', [CategoryController::class, 'show']);
-    Route::post('/categories', [CategoryController::class, 'store']);
-    Route::put('/categories/{id}', [CategoryController::class, 'update']);
-    Route::delete('/categories/{id}', [CategoryController::class, 'destroy'])
-        ->middleware(RoleMiddleware::class . ':Administrator');
-
-    // Waste Management
     Route::get('/waste', [WasteController::class, 'index']);
     Route::get('/waste/{id}', [WasteController::class, 'show']);
-    Route::post('/waste', [WasteController::class, 'store']);
-    Route::put('/waste/{id}', [WasteController::class, 'update']);
-    Route::delete('/waste/{id}', [WasteController::class, 'destroy'])
-        ->middleware(RoleMiddleware::class . ':Administrator');
 
-    // Customer Management
-    Route::get('/customers', [CustomerController::class, 'index']);
-    Route::get('/customers/{id}', [CustomerController::class, 'show']);
-    Route::post('/customers', [CustomerController::class, 'store']);
-    Route::put('/customers/{id}', [CustomerController::class, 'update']);
-    Route::delete('/customers/{id}', [CustomerController::class, 'destroy'])
-        ->middleware(RoleMiddleware::class . ':Administrator');
+    // Staff / Petugas Operasional Bank Sampah (Petugas & Administrator)
+    Route::middleware([RoleMiddleware::class . ':Administrator,Staff'])->prefix('staff')->group(function () {
+        Route::get('/dashboard', [StaffPortalController::class, 'dashboard']);
+        Route::get('/deposit-requests', [StaffPortalController::class, 'getDepositRequests']);
+        Route::put('/deposit-requests/{id}/status', [StaffPortalController::class, 'updateRequestStatus']);
+        Route::post('/deposit-requests/{id}/weigh-and-verify', [StaffPortalController::class, 'weighAndVerify']);
+        Route::get('/warehouse-stock', [StaffPortalController::class, 'getWarehouseStock']);
+    });
 
-    // Transactions
-    Route::get('/transactions', [TransactionController::class, 'index']);
-    Route::get('/transactions/{id}', [TransactionController::class, 'show']);
-    Route::post('/transactions', [TransactionController::class, 'store']);
-    Route::delete('/transactions/{id}', [TransactionController::class, 'destroy'])
-        ->middleware(RoleMiddleware::class . ':Administrator');
+    // Treasurer / Bendahara Keuangan & Penjualan Pengepul (Bendahara & Administrator)
+    Route::middleware([RoleMiddleware::class . ':Administrator,Bendahara'])->prefix('treasurer')->group(function () {
+        Route::get('/dashboard', [TreasurerController::class, 'dashboard']);
+        Route::get('/warehouse-stock', [TreasurerController::class, 'getWarehouseStock']);
+        Route::get('/pengepul', [TreasurerController::class, 'getPengepul']);
+        Route::post('/pengepul', [TreasurerController::class, 'createPengepul']);
+        Route::put('/pengepul/{id}', [TreasurerController::class, 'updatePengepul']);
+        Route::delete('/pengepul/{id}', [TreasurerController::class, 'deletePengepul']);
+        Route::get('/sales', [TreasurerController::class, 'getSales']);
+        Route::post('/sales', [TreasurerController::class, 'createSale']);
+        Route::get('/expenses', [TreasurerController::class, 'getExpenses']);
+        Route::post('/expenses', [TreasurerController::class, 'createExpense']);
+        Route::delete('/expenses/{id}', [TreasurerController::class, 'deleteExpense']);
+        Route::get('/profit-distributions', [TreasurerController::class, 'getProfitDistributions']);
+        Route::post('/profit-distributions', [TreasurerController::class, 'distributeProfit']);
+        Route::get('/withdrawals', [TreasurerController::class, 'getWithdrawals']);
+        Route::put('/withdrawals/{id}/process', [TreasurerController::class, 'processWithdrawal']);
+    });
 
-    // Reports & Analytics
-    Route::get('/reports', [ReportController::class, 'index']);
-    Route::get('/reports/summary', [ReportController::class, 'summary']);
+    // Admin & Staff Operations (General Operational)
+    Route::middleware([RoleMiddleware::class . ':Administrator,Staff,Bendahara'])->group(function () {
+        // Admin Dashboard Statistics & Visualizations
+        Route::get('/dashboard', [DashboardController::class, 'index']);
 
-    // User Management (Administrator Only)
+        // Customer Management
+        Route::get('/customers', [CustomerController::class, 'index']);
+        Route::get('/customers/{id}', [CustomerController::class, 'show']);
+        Route::post('/customers', [CustomerController::class, 'store']);
+        Route::put('/customers/{id}', [CustomerController::class, 'update']);
+        Route::delete('/customers/{id}', [CustomerController::class, 'destroy'])
+            ->middleware(RoleMiddleware::class . ':Administrator');
+
+        // Transactions Record
+        Route::get('/transactions', [TransactionController::class, 'index']);
+        Route::get('/transactions/{id}', [TransactionController::class, 'show']);
+        Route::post('/transactions', [TransactionController::class, 'store']);
+        Route::delete('/transactions/{id}', [TransactionController::class, 'destroy'])
+            ->middleware(RoleMiddleware::class . ':Administrator');
+    });
+
+    // Categories & Waste Management Write (Admin & Staff)
+    Route::middleware([RoleMiddleware::class . ':Administrator,Staff'])->group(function () {
+        Route::post('/categories', [CategoryController::class, 'store']);
+        Route::put('/categories/{id}', [CategoryController::class, 'update']);
+        Route::delete('/categories/{id}', [CategoryController::class, 'destroy'])
+            ->middleware(RoleMiddleware::class . ':Administrator');
+
+        Route::post('/waste', [WasteController::class, 'store']);
+        Route::put('/waste/{id}', [WasteController::class, 'update']);
+        Route::delete('/waste/{id}', [WasteController::class, 'destroy'])
+            ->middleware(RoleMiddleware::class . ':Administrator');
+    });
+
+    // Reports & Analytics (Administrator & Bendahara only - Petugas cannot access)
+    Route::middleware([RoleMiddleware::class . ':Administrator,Bendahara'])->group(function () {
+        Route::get('/reports', [ReportController::class, 'index']);
+        Route::get('/reports/summary', [ReportController::class, 'summary']);
+    });
+
+    // User Management & System Settings (Administrator Only)
     Route::middleware([RoleMiddleware::class . ':Administrator'])->group(function () {
         Route::get('/users', [UserController::class, 'index']);
         Route::get('/users/{id}', [UserController::class, 'show']);
@@ -103,7 +158,6 @@ Route::middleware([DevelopmentAuthMiddleware::class])->group(function () {
         Route::put('/users/{id}', [UserController::class, 'update']);
         Route::delete('/users/{id}', [UserController::class, 'destroy']);
 
-        // Settings (Admin only)
         Route::get('/settings', [SettingController::class, 'index']);
         Route::put('/settings', [SettingController::class, 'update']);
         Route::post('/settings/reset', [SettingController::class, 'resetData']);

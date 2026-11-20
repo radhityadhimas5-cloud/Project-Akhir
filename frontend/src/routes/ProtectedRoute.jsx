@@ -3,8 +3,14 @@ import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import Loading from '../components/Loading';
 
-export default function ProtectedRoute({ children, adminOnly = false }) {
-  const { isAuthenticated, isAdmin, loading } = useAuth();
+export default function ProtectedRoute({
+  children,
+  adminOnly = false,
+  userOnly = false,
+  staffOrAdminOnly = false,
+  allowedRoles = null,
+}) {
+  const { isAuthenticated, user, isAdmin, isRegularUser, loading } = useAuth();
   const location = useLocation();
 
   if (loading) {
@@ -19,7 +25,28 @@ export default function ProtectedRoute({ children, adminOnly = false }) {
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
 
+  // If specific allowed roles are required
+  if (allowedRoles && Array.isArray(allowedRoles)) {
+    if (!allowedRoles.includes(user?.role)) {
+      if (isRegularUser) {
+        return <Navigate to="/user/dashboard" replace />;
+      }
+      return <Navigate to="/dashboard" replace />;
+    }
+  }
+
+  // If a regular user tries to access staff, bendahara, or admin routes
+  if ((staffOrAdminOnly || adminOnly) && isRegularUser) {
+    return <Navigate to="/user/dashboard" replace />;
+  }
+
+  // If a non-admin tries to access admin-only routes
   if (adminOnly && !isAdmin) {
+    return <Navigate to="/dashboard" replace />;
+  }
+
+  // If admin/staff/bendahara tries to access user portal routes
+  if (userOnly && !isRegularUser) {
     return <Navigate to="/dashboard" replace />;
   }
 

@@ -61,4 +61,22 @@ class AuthController extends Controller
             'message' => 'Anda telah berhasil keluar (logout) dari sistem.',
         ]);
     }
+
+    public function register(Request $request): JsonResponse
+    {
+        $data = $request->all();
+        $result = $this->authService->register($data);
+
+        return response()->json($result, $result['status'] ?? 200);
+    }
+
+    public function supabaseStatus(): JsonResponse
+    {
+        $status = $this->authService->getSupabaseStatus();
+
+        return response()->json([
+            'success' => true,
+            'data' => $status,
+        ]);
+    }
 }

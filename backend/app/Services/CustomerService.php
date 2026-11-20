@@ -37,6 +37,8 @@ class CustomerService
             $customer['total_transactions'] = count($custTrx);
             $customer['total_weight_kg'] = round($totalWeight, 2);
             $customer['total_value_idr'] = $totalAmount;
+            $customer['balance'] = intval($customer['balance'] ?? $totalAmount);
+            $customer['points'] = intval($customer['points'] ?? intval($totalAmount / 100));
         }
 
         // Type filter
@@ -118,6 +120,8 @@ class CustomerService
         $customer['total_transactions'] = count($customerTrx);
         $customer['total_weight_kg'] = round($totalWeight, 2);
         $customer['total_value_idr'] = $totalAmount;
+        $customer['balance'] = intval($customer['balance'] ?? $totalAmount);
+        $customer['points'] = intval($customer['points'] ?? intval($totalAmount / 100));
         $customer['transactions'] = $customerTrx;
         $customer['waste_breakdown'] = array_values($wasteTypeSummary);
 
@@ -133,6 +137,8 @@ class CustomerService
             'address' => trim($data['address']),
             'type' => $data['type'] ?? 'Individual',
             'status' => $data['status'] ?? 'active',
+            'balance' => intval($data['balance'] ?? 0),
+            'points' => intval($data['points'] ?? 0),
             'registration_date' => $data['registration_date'] ?? date('Y-m-d'),
         ]);
     }
@@ -144,14 +150,22 @@ class CustomerService
             return null;
         }
 
-        return $this->customerRepo->update($id, [
+        $updateData = [
             'name' => trim($data['name'] ?? $existing['name']),
             'email' => trim($data['email'] ?? ($existing['email'] ?? '')),
             'phone' => trim($data['phone'] ?? $existing['phone']),
             'address' => trim($data['address'] ?? $existing['address']),
             'type' => $data['type'] ?? ($existing['type'] ?? 'Individual'),
             'status' => $data['status'] ?? ($existing['status'] ?? 'active'),
-        ]);
+        ];
+        if (isset($data['balance'])) {
+            $updateData['balance'] = intval($data['balance']);
+        }
+        if (isset($data['points'])) {
+            $updateData['points'] = intval($data['points']);
+        }
+
+        return $this->customerRepo->update($id, $updateData);
     }
 
     public function deleteCustomer(string $id): array

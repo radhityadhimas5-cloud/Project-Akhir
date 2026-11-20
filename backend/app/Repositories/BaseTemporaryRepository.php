@@ -19,10 +19,6 @@ abstract class BaseTemporaryRepository implements RepositoryInterface
 
     protected function loadStore(): array
     {
-        if (static::$dataStore !== null) {
-            return static::$dataStore;
-        }
-
         $path = $this->getStoragePath();
         if (File::exists($path)) {
             $content = File::get($path);
@@ -31,6 +27,10 @@ abstract class BaseTemporaryRepository implements RepositoryInterface
                 static::$dataStore = $decoded;
                 return static::$dataStore;
             }
+        }
+
+        if (static::$dataStore !== null) {
+            return static::$dataStore;
         }
 
         // Initialize store with sample data
@@ -46,6 +46,15 @@ abstract class BaseTemporaryRepository implements RepositoryInterface
         if (!File::isDirectory($dir)) {
             File::makeDirectory($dir, 0755, true);
         }
+
+        // Merge with existing disk data so other keys are never overwritten
+        if (File::exists($path)) {
+            $diskContent = json_decode(File::get($path), true);
+            if (is_array($diskContent)) {
+                static::$dataStore = array_merge($diskContent, static::$dataStore ?? []);
+            }
+        }
+
         File::put($path, json_encode(static::$dataStore, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
     }
 

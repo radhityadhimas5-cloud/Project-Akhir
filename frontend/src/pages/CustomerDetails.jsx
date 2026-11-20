@@ -151,11 +151,11 @@ export default function CustomerDetails() {
             subtitle="Akumulasi bersih"
           />
           <StatCard
-            title="Nilai Ekonomi Diterima"
-            value={formatRupiah(customer.total_value_idr || 0)}
+            title="Saldo Tabungan Aktif"
+            value={formatRupiah(customer.balance !== undefined ? customer.balance : (customer.total_value_idr || 0))}
             icon={DollarSign}
             color="blue"
-            subtitle="Pencairan tabungan"
+            subtitle="Saldo dinamis saat ini"
           />
           <StatCard
             title="Frekuensi Transaksi"

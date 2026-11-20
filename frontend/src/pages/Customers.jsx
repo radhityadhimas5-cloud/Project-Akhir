@@ -92,6 +92,8 @@ export default function Customers() {
       address: cust.address || '',
       type: cust.type || 'Individual',
       status: cust.status || 'active',
+      balance: cust.balance ?? 0,
+      points: cust.points ?? 0,
     });
     setErrorMessage('');
     setIsFormModalOpen(true);
@@ -161,11 +163,10 @@ export default function Customers() {
       render: (row) => (
         <div className="flex items-center gap-3">
           <div
-            className={`w-9 h-9 rounded-xl flex items-center justify-center font-bold text-xs ${
-              row.type?.includes('Business') || row.type?.includes('Corporate')
-                ? 'bg-blue-50 text-blue-700'
-                : 'bg-emerald-50 text-emerald-700'
-            }`}
+            className={`w-9 h-9 rounded-xl flex items-center justify-center font-bold text-xs ${row.type?.includes('Business') || row.type?.includes('Corporate')
+              ? 'bg-blue-50 text-blue-700'
+              : 'bg-emerald-50 text-emerald-700'
+              }`}
           >
             {row.type?.includes('Business') ? <Building2 className="w-4 h-4" /> : <User className="w-4 h-4" />}
           </div>
@@ -216,9 +217,14 @@ export default function Customers() {
       header: 'Nilai Ekonomi',
       accessor: 'total_value_idr',
       render: (row) => (
-        <span className="font-bold text-emerald-700 text-sm">
-          {formatRupiah(row.total_value_idr || 0)}
-        </span>
+        <div>
+          <span className="font-bold text-emerald-700 text-sm block">
+            {formatRupiah(row.balance !== undefined ? row.balance : (row.total_value_idr || 0))}
+          </span>
+          <span className="text-[10px] text-slate-400">
+            Saldo Tabungan Aktif
+          </span>
+        </div>
       ),
     },
     {
@@ -404,6 +410,39 @@ export default function Customers() {
               className="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"
             />
           </div>
+
+          {selectedCustomer && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-slate-100">
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  Saldo Tabungan Nasabah (Rp)
+                </label>
+                <input
+                  type="number"
+                  min="0"
+                  value={formData.balance ?? ''}
+                  onChange={(e) => setFormData({ ...formData, balance: Number(e.target.value) })}
+                  placeholder="0"
+                  className="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 font-mono"
+                />
+                <p className="text-[10px] text-slate-400 mt-0.5">Dapat disesuaikan jika ada penarikan kasir</p>
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  Poin Reward
+                </label>
+                <input
+                  type="number"
+                  min="0"
+                  value={formData.points ?? ''}
+                  onChange={(e) => setFormData({ ...formData, points: Number(e.target.value) })}
+                  placeholder="0"
+                  className="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 font-mono"
+                />
+                <p className="text-[10px] text-slate-400 mt-0.5">Poin reward nasabah</p>
+              </div>
+            </div>
+          )}
 
           <div className="flex items-center justify-end gap-2.5 pt-4 border-t border-slate-100">
             <button

@@ -58,8 +58,18 @@ export function AuthProvider({ children }) {
     }
   };
 
+  const updateUser = (updatedData) => {
+    setUser((prev) => {
+      const merged = { ...prev, ...updatedData };
+      localStorage.setItem('waste_auth_user', JSON.stringify(merged));
+      return merged;
+    });
+  };
+
   const isAdmin = user?.role === 'Administrator';
   const isStaff = user?.role === 'Staff';
+  const isBendahara = user?.role === 'Bendahara';
+  const isRegularUser = user?.role === 'User' || user?.role === 'Customer';
 
   const value = {
     user,
@@ -67,8 +77,11 @@ export function AuthProvider({ children }) {
     isAuthenticated: !!token && !!user,
     isAdmin,
     isStaff,
+    isBendahara,
+    isRegularUser,
     login,
     logout,
+    updateUser,
     loading,
   };
 

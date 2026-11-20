@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import WasteDepositMap from '../components/WasteDepositMap';
 import {
   Leaf,
   ArrowRight,
@@ -18,6 +19,7 @@ import {
   MapPin,
   Clock,
   ChevronRight,
+  ChevronLeft,
   Menu,
   X,
   Sparkles,
@@ -54,7 +56,57 @@ export default function Home() {
   const [newsletterEmail, setNewsletterEmail] = useState('');
   const [newsletterSubmitted, setNewsletterSubmitted] = useState(false);
   const [inquirySubmitted, setInquirySubmitted] = useState(false);
+  const [currentSlide, setCurrentSlide] = useState(0);
   const navigate = useNavigate();
+
+  const heroSlides = [
+    {
+      id: 1,
+      badge: 'Solusi Penjemputan & Daur Ulang Digital Terpadu',
+      title: 'Kelola Sampah Hari Ini, Selamatkan Lingkungan Esok Hari',
+      desc: 'Ubah sampah rumah tangga, restoran, dan limbah kemasan bisnis menjadi saldo tabungan bernilai ekonomis. Kami menyediakan jaringan daur ulang modern, penimbangan digital presisi, dan armada penjemputan terjadwal.',
+      image: 'https://images.unsplash.com/photo-1532996122724-e3c354a0b15b?w=1920&auto=format&fit=crop&q=80',
+      primaryBtn: 'Mulai Sekarang',
+      secondaryBtn: 'Simulasi Tabungan',
+      secondaryAction: 'katalog',
+    },
+    {
+      id: 2,
+      badge: 'Penimbangan Digital & Transparansi Real-Time',
+      title: 'Timbangan Cerdas Presisi, Catatan Tabungan Instan',
+      desc: 'Dapatkan timbangan akurat hingga gram, struk digital resmi, dan saldo yang bertambah seketika langsung ke rekening akun Anda.',
+      image: 'https://images.unsplash.com/photo-1611284446314-60a58ac0deb9?w=1920&auto=format&fit=crop&q=80',
+      primaryBtn: 'Lihat Lokasi Penyetoran',
+      secondaryBtn: 'Katalog Sampah',
+      secondaryAction: 'lokasi',
+    },
+    {
+      id: 3,
+      badge: 'Ekonomi Sirkular untuk Indonesia Bersih',
+      title: 'Bersama Mewujudkan Masa Depan Hijau Berkelanjutan',
+      desc: 'Mendukung gerakan bebas sampah (Zero Waste) dengan menghubungkan warga, pelaku UMKM, dan industri daur ulang dalam satu ekosistem ekonomi sirkular.',
+      image: 'https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?w=1920&auto=format&fit=crop&q=80',
+      primaryBtn: 'Daftar Nasabah Baru',
+      secondaryBtn: 'Pelajari Misi Kami',
+      secondaryAction: 'misi',
+    },
+  ];
+
+  // Auto slide interval for hero carousel
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setCurrentSlide((prev) => (prev + 1) % heroSlides.length);
+    }, 6000);
+    return () => clearInterval(timer);
+  }, [heroSlides.length]);
+
+  const prevSlide = () => {
+    setCurrentSlide((prev) => (prev - 1 + heroSlides.length) % heroSlides.length);
+  };
+
+  const nextSlide = () => {
+    setCurrentSlide((prev) => (prev + 1) % heroSlides.length);
+  };
 
   // Scroll detection for sticky navbar shadow
   useEffect(() => {
@@ -276,15 +328,6 @@ export default function Home() {
       linkText: 'Daftar Mitra Bisnis',
       badge: 'Solusi UMKM Kuliner',
     },
-    {
-      title: 'For Corporate & Brand',
-      subtitle: 'Perusahaan, Pabrik & Gedung',
-      image:
-        'https://images.unsplash.com/photo-1497366216548-37526070297c?w=600&auto=format&fit=crop&q=80',
-      desc: 'Wujudkan kepatuhan Environmental, Social, and Governance (ESG) dan Extended Producer Responsibility (EPR) melalui laporan jejak daur ulang transparan.',
-      linkText: 'Konsultasi ESG Korporat',
-      badge: 'Kepatuhan ESG',
-    },
   ];
 
   // 4. Wastix Testimonials
@@ -354,334 +397,384 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-800 font-sans selection:bg-emerald-100 selection:text-emerald-800">
-      {/* 1. TOP ANNOUNCEMENT BAR */}
-      <div className="bg-emerald-950 text-emerald-100 text-xs py-2 px-4 text-center border-b border-emerald-900/60 hidden sm:block">
-        <div className="max-w-7xl mx-auto flex items-center justify-between">
-          <div className="flex items-center gap-2 mx-auto sm:mx-0">
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-            <span>
-              <strong>SampahPay Recycling Network:</strong> Akses Bank Sampah Digital & Jaringan Daur Ulang Terintegrasi untuk Semua Orang.
-            </span>
-          </div>
-          <div className="hidden lg:flex items-center gap-5 text-emerald-300">
-            <span className="flex items-center gap-1.5">
-              <Phone className="w-3.5 h-3.5" /> Hotline: 0811-4455-667
-            </span>
-            <span>•</span>
-            <span className="flex items-center gap-1.5">
-              <Clock className="w-3.5 h-3.5" /> Sen - Sab 08:00 - 17:00 WIB
-            </span>
-            <span>•</span>
-            <span className="flex items-center gap-1.5">
-              <MapPin className="w-3.5 h-3.5" /> Layanan Jabodetabek & Bandung
-            </span>
-          </div>
-        </div>
-      </div>
-
-      {/* 2. STICKY MODERN NAVBAR */}
-      <header
-        className={`sticky top-0 z-50 transition-all duration-300 ${
-          scrolled
-            ? 'bg-white/95 backdrop-blur-md shadow-sm border-b border-slate-200/80 py-3'
-            : 'bg-white border-b border-slate-100 py-4'
-        }`}
-      >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
-          {/* Brand Logo */}
-          <Link to="/" className="flex items-center gap-2.5 group">
-            <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-emerald-600 to-teal-500 text-white flex items-center justify-center shadow-md shadow-emerald-600/25 group-hover:scale-105 transition-transform">
-              <Leaf className="w-5 h-5" />
+      {/* 1. TOP HEADER BAR (Logo + Hotline + Jam Operasional + Sosial Media) */}
+      <div className="bg-white border-b border-slate-200/80 py-3 sm:py-4 relative z-40">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
+          {/* Brand Logo with Slogan */}
+          <Link to="/" className="flex items-center gap-3 group shrink-0">
+            <div className="w-11 h-11 rounded-2xl bg-gradient-to-tr from-emerald-600 to-teal-500 text-white flex items-center justify-center shadow-md shadow-emerald-600/25 group-hover:scale-105 transition-transform">
+              <Leaf className="w-6 h-6" />
             </div>
             <div>
-              <span className="font-extrabold text-slate-900 text-lg leading-tight tracking-tight block">
-                SampahPay
+              <span className="font-black text-slate-900 text-xl tracking-tight block leading-none">
+                Sampah<span className="text-emerald-600">Pay</span>
               </span>
-              <span className="text-[10px] font-bold text-emerald-600 uppercase tracking-wider block -mt-0.5">
+              <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest block mt-1">
                 Recycling & Waste System
               </span>
             </div>
           </Link>
 
-          {/* Desktop Navigation Links */}
-          <nav className="hidden xl:flex items-center gap-7 text-sm font-medium text-slate-600">
+          {/* Center-Right: Hotline & Opening Hours Info */}
+          <div className="hidden md:flex items-center gap-6 lg:gap-8">
+            {/* Hotline Item */}
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center border border-emerald-100/80 shadow-2xs">
+                <Phone className="w-4 h-4" />
+              </div>
+              <div className="text-left">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block leading-tight">
+                  Hotline Layanan
+                </span>
+                <span className="text-xs sm:text-sm font-bold text-slate-800">
+                  0811-4455-667
+                </span>
+              </div>
+            </div>
+
+            {/* Opening Hours Item */}
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center border border-emerald-100/80 shadow-2xs">
+                <Clock className="w-4 h-4" />
+              </div>
+              <div className="text-left">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block leading-tight">
+                  Jam Operasional
+                </span>
+                <span className="text-xs sm:text-sm font-bold text-slate-800">
+                  Sen - Sab (08:00 - 17:00 WIB)
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* Right: Social Media Icons & Mobile Toggle */}
+          <div className="flex items-center gap-2">
+            <div className="hidden lg:flex items-center gap-1.5 border-l border-slate-200 pl-4 ml-2">
+              <a
+                href="#kontak"
+                title="Instagram SampahPay"
+                className="w-8 h-8 rounded-full border border-slate-200 text-slate-500 hover:text-emerald-600 hover:border-emerald-300 hover:bg-emerald-50 flex items-center justify-center transition-all"
+              >
+                <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+              </a>
+              <a
+                href="#kontak"
+                title="Facebook SampahPay"
+                className="w-8 h-8 rounded-full border border-slate-200 text-slate-500 hover:text-emerald-600 hover:border-emerald-300 hover:bg-emerald-50 flex items-center justify-center transition-all"
+              >
+                <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+              </a>
+              <a
+                href="#kontak"
+                title="LinkedIn SampahPay"
+                className="w-8 h-8 rounded-full border border-slate-200 text-slate-500 hover:text-emerald-600 hover:border-emerald-300 hover:bg-emerald-50 flex items-center justify-center transition-all"
+              >
+                <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg>
+              </a>
+              <a
+                href="https://wa.me/628114455667"
+                target="_blank"
+                rel="noreferrer"
+                title="WhatsApp Layanan"
+                className="w-8 h-8 rounded-full border border-slate-200 text-slate-500 hover:text-emerald-600 hover:border-emerald-300 hover:bg-emerald-50 flex items-center justify-center transition-all"
+              >
+                <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/></svg>
+              </a>
+            </div>
+
+            {/* Mobile Menu Toggle Button */}
+            <button
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              className="p-2 rounded-xl text-slate-700 hover:text-slate-900 hover:bg-slate-100 xl:hidden"
+              aria-label="Toggle navigation menu"
+            >
+              {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* 2. MAIN NAVIGATION BAR (Dark Slate Bar + Pill Button) */}
+      <nav
+        className={`sticky top-0 z-50 bg-slate-900 border-b border-emerald-950/60 shadow-md transition-all duration-300 ${
+          scrolled ? 'py-2 shadow-lg shadow-black/20' : 'py-2.5'
+        }`}
+      >
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
+          {/* Desktop Links */}
+          <div className="hidden xl:flex items-center gap-6 text-[13px] font-semibold text-slate-300">
             <button
               onClick={() => scrollToSection('beranda')}
-              className="hover:text-emerald-600 transition-colors cursor-pointer"
+              className="text-emerald-400 font-bold hover:text-emerald-300 transition-colors cursor-pointer py-1"
             >
               Beranda
             </button>
             <button
               onClick={() => scrollToSection('misi')}
-              className="hover:text-emerald-600 transition-colors cursor-pointer"
+              className="hover:text-emerald-400 transition-colors cursor-pointer py-1"
             >
               Misi & Dampak
             </button>
             <button
               onClick={() => scrollToSection('layanan')}
-              className="hover:text-emerald-600 transition-colors cursor-pointer"
+              className="hover:text-emerald-400 transition-colors cursor-pointer py-1"
             >
               Layanan
             </button>
             <button
               onClick={() => scrollToSection('jenis-sampah')}
-              className="hover:text-emerald-600 transition-colors cursor-pointer"
+              className="hover:text-emerald-400 transition-colors cursor-pointer py-1"
             >
               Jenis Sampah
             </button>
             <button
+              onClick={() => scrollToSection('lokasi')}
+              className="hover:text-emerald-400 transition-colors cursor-pointer flex items-center gap-1 text-emerald-400 font-bold py-1"
+            >
+              <MapPin className="w-3.5 h-3.5 text-emerald-400" />
+              <span>Lokasi Penyetoran</span>
+            </button>
+            <button
               onClick={() => scrollToSection('solusi')}
-              className="hover:text-emerald-600 transition-colors cursor-pointer"
+              className="hover:text-emerald-400 transition-colors cursor-pointer py-1"
             >
               Solusi Kami
             </button>
             <button
               onClick={() => scrollToSection('pengalaman')}
-              className="hover:text-emerald-600 transition-colors cursor-pointer"
+              className="hover:text-emerald-400 transition-colors cursor-pointer py-1"
             >
               Pengalaman
             </button>
             <button
               onClick={() => scrollToSection('testimoni')}
-              className="hover:text-emerald-600 transition-colors cursor-pointer"
+              className="hover:text-emerald-400 transition-colors cursor-pointer py-1"
             >
               Ulasan
             </button>
             <button
               onClick={() => scrollToSection('kontak')}
-              className="hover:text-emerald-600 transition-colors cursor-pointer"
+              className="hover:text-emerald-400 transition-colors cursor-pointer py-1"
             >
               Kontak
             </button>
-          </nav>
-
-          {/* Auth Action Buttons */}
-          <div className="hidden sm:flex items-center gap-3">
-            <Link
-              to="/login"
-              className="px-4 py-2 text-xs sm:text-sm font-semibold text-slate-700 hover:text-emerald-700 hover:bg-slate-100 rounded-xl transition-all"
-            >
-              Masuk Akun
-            </Link>
-            <Link
-              to="/login"
-              className="flex items-center gap-1.5 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs sm:text-sm font-bold shadow-sm shadow-emerald-600/30 active:scale-95 transition-all"
-            >
-              <span>Portal Admin</span>
-              <ArrowRight className="w-4 h-4" />
-            </Link>
           </div>
 
-          {/* Mobile Menu Button */}
-          <button
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="p-2 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 xl:hidden"
-            aria-label="Toggle navigation menu"
-          >
-            {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-          </button>
+          {/* Right Action Button (Green Pill CTA matching Image Structure) */}
+          <div className="flex items-center justify-between w-full xl:w-auto">
+            <span className="text-xs font-semibold text-slate-400 xl:hidden">
+              Menu Navigasi
+            </span>
+
+            <Link
+              to="/login"
+              className="px-6 py-2 bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-white font-bold rounded-full text-xs uppercase tracking-wider shadow-md shadow-emerald-500/25 transition-all flex items-center gap-2 group whitespace-nowrap ml-auto"
+            >
+              <span>Masuk Akun</span>
+              <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
+            </Link>
+          </div>
         </div>
 
         {/* Mobile Dropdown Menu */}
         {mobileMenuOpen && (
-          <div className="xl:hidden px-4 pt-3 pb-6 bg-white border-b border-slate-200/80 space-y-3 animate-fadeIn">
-            <div className="flex flex-col space-y-1.5 text-sm font-medium text-slate-700">
+          <div className="xl:hidden px-4 pt-3 pb-6 bg-slate-900 border-t border-slate-800 space-y-3 animate-fadeIn">
+            <div className="flex flex-col space-y-1.5 text-sm font-medium text-slate-300">
               <button
                 onClick={() => scrollToSection('beranda')}
-                className="text-left py-2 px-3 rounded-lg hover:bg-emerald-50 hover:text-emerald-700"
+                className="text-left py-2 px-3 rounded-lg hover:bg-slate-800 text-emerald-400 font-bold"
               >
                 Beranda
               </button>
               <button
                 onClick={() => scrollToSection('misi')}
-                className="text-left py-2 px-3 rounded-lg hover:bg-emerald-50 hover:text-emerald-700"
+                className="text-left py-2 px-3 rounded-lg hover:bg-slate-800 hover:text-white"
               >
                 Misi & Dampak
               </button>
               <button
                 onClick={() => scrollToSection('layanan')}
-                className="text-left py-2 px-3 rounded-lg hover:bg-emerald-50 hover:text-emerald-700"
+                className="text-left py-2 px-3 rounded-lg hover:bg-slate-800 hover:text-white"
               >
                 Layanan
               </button>
               <button
                 onClick={() => scrollToSection('jenis-sampah')}
-                className="text-left py-2 px-3 rounded-lg hover:bg-emerald-50 hover:text-emerald-700"
+                className="text-left py-2 px-3 rounded-lg hover:bg-slate-800 hover:text-white"
               >
                 Jenis Sampah
               </button>
               <button
+                onClick={() => scrollToSection('lokasi')}
+                className="text-left py-2 px-3 rounded-lg bg-emerald-950/60 text-emerald-300 font-bold flex items-center gap-1.5"
+              >
+                <MapPin className="w-4 h-4 text-emerald-400" />
+                <span>Lokasi Penyetoran (Peta)</span>
+              </button>
+              <button
                 onClick={() => scrollToSection('solusi')}
-                className="text-left py-2 px-3 rounded-lg hover:bg-emerald-50 hover:text-emerald-700"
+                className="text-left py-2 px-3 rounded-lg hover:bg-slate-800 hover:text-white"
               >
                 Solusi Kami
               </button>
               <button
                 onClick={() => scrollToSection('pengalaman')}
-                className="text-left py-2 px-3 rounded-lg hover:bg-emerald-50 hover:text-emerald-700"
+                className="text-left py-2 px-3 rounded-lg hover:bg-slate-800 hover:text-white"
               >
                 Pengalaman
               </button>
               <button
                 onClick={() => scrollToSection('testimoni')}
-                className="text-left py-2 px-3 rounded-lg hover:bg-emerald-50 hover:text-emerald-700"
+                className="text-left py-2 px-3 rounded-lg hover:bg-slate-800 hover:text-white"
               >
                 Ulasan Nasabah
               </button>
               <button
                 onClick={() => scrollToSection('kontak')}
-                className="text-left py-2 px-3 rounded-lg hover:bg-emerald-50 hover:text-emerald-700"
+                className="text-left py-2 px-3 rounded-lg hover:bg-slate-800 hover:text-white"
               >
                 Kontak
               </button>
             </div>
-            <div className="pt-3 border-t border-slate-100 flex flex-col gap-2">
+            <div className="pt-3 border-t border-slate-800 flex flex-col gap-2">
               <Link
                 to="/login"
-                className="w-full text-center py-2.5 rounded-xl border border-slate-200 font-semibold text-sm text-slate-700"
+                className="w-full flex items-center justify-center gap-2 py-2.5 bg-emerald-500 hover:bg-emerald-400 text-white rounded-full font-bold text-sm shadow-md transition-all uppercase tracking-wider"
               >
-                Masuk ke Akun
-              </Link>
-              <Link
-                to="/login"
-                className="w-full text-center py-2.5 bg-emerald-600 text-white rounded-xl font-bold text-sm shadow-sm"
-              >
-                Buka Portal Admin
+                <span>Masuk Akun</span>
+                <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
           </div>
         )}
-      </header>
+      </nav>
 
-      {/* 3. HERO SECTION (Hybrid MallSampah & Wastix) */}
+      {/* 3. HERO SECTION (Full-Width Slider Carousel with Centered Typography & Arrows) */}
       <section
         id="beranda"
-        className="relative pt-10 pb-20 md:pt-16 md:pb-28 overflow-hidden bg-gradient-to-b from-emerald-50/80 via-white to-slate-50"
+        className="relative min-h-[580px] sm:min-h-[640px] lg:min-h-[680px] flex items-center justify-center overflow-hidden bg-slate-950"
       >
-        {/* Decorative Green Curve & Glow */}
-        <div className="absolute top-0 right-0 -mr-28 -mt-28 w-[500px] h-[500px] rounded-full bg-emerald-200/40 blur-3xl pointer-events-none" />
-        <div className="absolute bottom-0 left-0 -ml-28 -mb-28 w-[500px] h-[500px] rounded-full bg-teal-200/30 blur-3xl pointer-events-none" />
+        {/* Carousel Background Images with Fade Transition */}
+        {heroSlides.map((slide, idx) => (
+          <div
+            key={slide.id}
+            className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${
+              currentSlide === idx ? 'opacity-100 scale-100' : 'opacity-0 scale-105 pointer-events-none'
+            }`}
+          >
+            <img
+              src={slide.image}
+              alt={slide.title}
+              className="w-full h-full object-cover transition-transform duration-1000"
+            />
+          </div>
+        ))}
 
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-            {/* Left Column: Headlines & CTA */}
-            <div className="lg:col-span-7 space-y-6 text-center lg:text-left">
-              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-100/90 text-emerald-800 text-xs font-bold uppercase tracking-wider border border-emerald-200 shadow-xs">
-                <Sparkles className="w-3.5 h-3.5 text-emerald-600" />
-                <span>Solusi Penjemputan & Daur Ulang Sampah Digital Terpadu</span>
-              </div>
+        {/* Dark Gradient Overlay for optimal contrast & readability */}
+        <div className="absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-950/75 to-emerald-950/85 backdrop-blur-[1px]" />
 
-              <h1 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold text-slate-900 tracking-tight leading-[1.12]">
-                Kelola Sampah Hari Ini,{' '}
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700">
-                  Selamatkan Lingkungan Esok Hari.
-                </span>
-              </h1>
+        {/* Carousel Nav Arrow Left (<) */}
+        <button
+          onClick={prevSlide}
+          aria-label="Slide sebelumnya"
+          className="absolute left-3 sm:left-8 top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-black/40 hover:bg-emerald-600 text-white flex items-center justify-center backdrop-blur-md border border-white/20 transition-all cursor-pointer active:scale-90 shadow-xl"
+        >
+          <ChevronLeft className="w-5 h-5 sm:w-6 sm:h-6" />
+        </button>
 
-              <p className="text-base sm:text-lg text-slate-600 leading-relaxed max-w-2xl mx-auto lg:mx-0">
-                Ubah sampah rumah tangga, restoran, dan limbah kemasan bisnis menjadi saldo tabungan bernilai ekonomis.
-                Kami menyediakan jaringan daur ulang modern, penimbangan digital presisi, dan armada penjemputan terjadwal.
-              </p>
+        {/* Carousel Nav Arrow Right (>) */}
+        <button
+          onClick={nextSlide}
+          aria-label="Slide berikutnya"
+          className="absolute right-3 sm:right-8 top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-black/40 hover:bg-emerald-600 text-white flex items-center justify-center backdrop-blur-md border border-white/20 transition-all cursor-pointer active:scale-90 shadow-xl"
+        >
+          <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6" />
+        </button>
 
-              {/* Action Buttons */}
-              <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3.5 pt-2">
-                <button
-                  onClick={() => navigate('/login')}
-                  className="w-full sm:w-auto px-8 py-4 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-bold rounded-2xl shadow-lg shadow-emerald-600/30 transition-all flex items-center justify-center gap-2 text-sm sm:text-base cursor-pointer"
-                >
-                  <span>Mulai Sekarang</span>
-                  <ArrowRight className="w-4 h-4" />
-                </button>
-
-                <button
-                  onClick={() => scrollToSection('jenis-sampah')}
-                  className="w-full sm:w-auto px-7 py-4 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 font-semibold rounded-2xl shadow-xs transition-all flex items-center justify-center gap-2 text-sm sm:text-base cursor-pointer"
-                >
-                  <Calculator className="w-4 h-4 text-emerald-600" />
-                  <span>Simulasi Tabungan Sampah</span>
-                </button>
-              </div>
-
-              {/* Trust Indicators */}
-              <div className="pt-6 border-t border-slate-200/80 grid grid-cols-3 gap-4 text-left max-w-lg mx-auto lg:mx-0">
-                <div>
-                  <div className="text-2xl sm:text-3xl font-black text-slate-900 font-mono">100%</div>
-                  <div className="text-xs text-slate-500 font-medium mt-0.5">Transparan & Jujur</div>
-                </div>
-                <div>
-                  <div className="text-2xl sm:text-3xl font-black text-slate-900 font-mono">180+</div>
-                  <div className="text-xs text-slate-500 font-medium mt-0.5">Titik Bank Sampah</div>
-                </div>
-                <div>
-                  <div className="text-2xl sm:text-3xl font-black text-slate-900 font-mono">285k+ Kg</div>
-                  <div className="text-xs text-slate-500 font-medium mt-0.5">Sampah Terdiversi</div>
-                </div>
-              </div>
-            </div>
-
-            {/* Right Column: Hero Visual with Organic Curved Mask & Floating Badges */}
-            <div className="lg:col-span-5 relative">
-              <div className="relative mx-auto max-w-md lg:max-w-none">
-                {/* Main Visual Image Frame */}
-                <div className="relative rounded-3xl overflow-hidden shadow-2xl border-4 border-white bg-emerald-50">
-                  <img
-                    src="https://images.unsplash.com/photo-1532996122724-e3c354a0b15b?w=800&auto=format&fit=crop&q=80"
-                    alt="Pilah Sampah dan Daur Ulang SampahPay"
-                    className="w-full h-[420px] object-cover hover:scale-105 transition-transform duration-700"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-slate-900/10 to-transparent" />
-
-                  {/* Organic Green Pill Label in Image */}
-                  <div className="absolute top-4 left-4 px-3.5 py-1.5 rounded-full bg-emerald-600/90 backdrop-blur-md text-white text-xs font-bold flex items-center gap-1.5 shadow-md">
-                    <Leaf className="w-3.5 h-3.5" />
-                    <span>Mitra Sirkularitas Indonesia</span>
-                  </div>
-
-                  {/* Caption Overlay */}
-                  <div className="absolute bottom-4 left-4 right-4 p-4 rounded-2xl bg-white/95 backdrop-blur-md border border-white/50 shadow-lg">
-                    <div className="flex items-center gap-3">
-                      <div className="w-11 h-11 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold shadow-md shadow-emerald-600/30">
-                        <Recycle className="w-6 h-6 animate-spin-slow" />
-                      </div>
-                      <div>
-                        <h4 className="text-xs sm:text-sm font-extrabold text-slate-900">
-                          Jaringan Daur Ulang Aktif
-                        </h4>
-                        <p className="text-[11px] text-slate-500">
-                          Mendukung gerakan bebas sampah (Zero Waste to Landfill)
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Floating Metric Badge 1 (Top Left) */}
-                <div className="absolute -top-4 -left-4 sm:-left-6 bg-white p-3.5 rounded-2xl shadow-xl border border-slate-100 flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
-                    <Scale className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <span className="text-[10px] uppercase font-bold text-slate-400 block">Timbangan Presisi</span>
-                    <span className="text-xs font-bold text-slate-900">Akurat Hingga Gram</span>
-                  </div>
-                </div>
-
-                {/* Floating Metric Badge 2 (Bottom Right) */}
-                <div className="absolute -bottom-4 -right-4 sm:-right-6 bg-white p-3.5 rounded-2xl shadow-xl border border-slate-100 flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
-                    <ShieldCheck className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <span className="text-[10px] uppercase font-bold text-slate-400 block">Transaksi Resmi</span>
-                    <span className="text-xs font-bold text-slate-900">Struk Cetak & Digital</span>
-                  </div>
-                </div>
-              </div>
-            </div>
+        {/* Centered Hero Content Block (Matching Image 1 Structure) */}
+        <div className="max-w-4xl mx-auto px-6 sm:px-12 relative z-10 text-center text-white space-y-6 py-20">
+          {/* Eyebrow Tag */}
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-bold uppercase tracking-wider border border-emerald-500/30 backdrop-blur-md">
+            <Sparkles className="w-3.5 h-3.5 text-emerald-400" />
+            <span>{heroSlides[currentSlide].badge}</span>
           </div>
 
-          {/* 4. WASTIX STYLE 3 FLOATING BUCKET CARDS */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-16 pt-6">
+          {/* Large Centered Uppercase Headline */}
+          <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black text-white tracking-tight leading-[1.12] uppercase drop-shadow-md">
+            {heroSlides[currentSlide].title}
+          </h1>
+
+          {/* Centered Subtitle Paragraph */}
+          <p className="text-sm sm:text-base lg:text-lg text-slate-200 leading-relaxed max-w-2xl mx-auto font-normal drop-shadow-sm">
+            {heroSlides[currentSlide].desc}
+          </p>
+
+          {/* Centered Call-to-Action Buttons */}
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-2">
+            <button
+              onClick={() => navigate('/login')}
+              className="w-full sm:w-auto px-8 py-3.5 bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-white font-bold rounded-full shadow-lg shadow-emerald-500/30 transition-all uppercase tracking-wider text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <span>{heroSlides[currentSlide].primaryBtn}</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
+
+            <button
+              onClick={() => scrollToSection(heroSlides[currentSlide].secondaryAction)}
+              className="w-full sm:w-auto px-8 py-3.5 bg-white/10 hover:bg-white/20 active:scale-95 text-white border border-white/30 font-bold rounded-full backdrop-blur-md transition-all uppercase tracking-wider text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <Calculator className="w-4 h-4 text-emerald-400" />
+              <span>{heroSlides[currentSlide].secondaryBtn}</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Carousel Pagination Dots */}
+        <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2.5">
+          {heroSlides.map((_, idx) => (
+            <button
+              key={idx}
+              onClick={() => setCurrentSlide(idx)}
+              aria-label={`Ke slide ${idx + 1}`}
+              className={`h-2.5 rounded-full transition-all cursor-pointer ${
+                currentSlide === idx
+                  ? 'w-8 bg-emerald-400 shadow-md shadow-emerald-400/50'
+                  : 'w-2.5 bg-white/40 hover:bg-white/70'
+              }`}
+            />
+          ))}
+        </div>
+      </section>
+
+      {/* 3.5 KEY STATS BAR (Integrated Clean Metric Highlights Strip) */}
+      <div className="bg-slate-900 border-b border-slate-800 text-white py-6">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 text-center divide-y md:divide-y-0 md:divide-x divide-slate-800/80">
+            <div className="pt-2 md:pt-0">
+              <div className="text-2xl sm:text-3xl font-black text-emerald-400 font-mono">100%</div>
+              <div className="text-xs text-slate-400 font-medium mt-1">Transparan & Terpercaya</div>
+            </div>
+            <div className="pt-2 md:pt-0">
+              <div className="text-2xl sm:text-3xl font-black text-emerald-400 font-mono">180+</div>
+              <div className="text-xs text-slate-400 font-medium mt-1">Titik Bank Sampah</div>
+            </div>
+            <div className="pt-2 md:pt-0">
+              <div className="text-2xl sm:text-3xl font-black text-emerald-400 font-mono">285k+ Kg</div>
+              <div className="text-xs text-slate-400 font-medium mt-1">Sampah Terdiversi</div>
+            </div>
+            <div className="pt-2 md:pt-0">
+              <div className="text-2xl sm:text-3xl font-black text-emerald-400 font-mono">Resmi</div>
+              <div className="text-xs text-slate-400 font-medium mt-1">Struk Cetak & Digital</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* 4. WASTIX STYLE 3 FLOATING BUCKET CARDS */}
+      <section className="py-12 bg-slate-50 border-b border-slate-100">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div className="bg-white rounded-3xl p-6 border border-slate-200/90 shadow-md hover:shadow-xl transition-all duration-300 relative group overflow-hidden">
               <div className="absolute top-0 left-0 right-0 h-1.5 bg-emerald-500 rounded-t-3xl" />
               <div className="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-4 group-hover:bg-emerald-600 group-hover:text-white transition-colors">
@@ -791,11 +884,10 @@ export default function Home() {
               return (
                 <div
                   key={svc.id}
-                  className={`bg-white rounded-3xl p-6 border transition-all duration-300 flex flex-col justify-between group relative ${
-                    svc.popular
-                      ? 'border-emerald-500/80 shadow-lg shadow-emerald-500/10'
-                      : 'border-slate-200/90 shadow-xs hover:shadow-xl hover:-translate-y-1'
-                  }`}
+                  className={`bg-white rounded-3xl p-6 border transition-all duration-300 flex flex-col justify-between group relative ${svc.popular
+                    ? 'border-emerald-500/80 shadow-lg shadow-emerald-500/10'
+                    : 'border-slate-200/90 shadow-xs hover:shadow-xl hover:-translate-y-1'
+                    }`}
                 >
                   {svc.popular && (
                     <div className="absolute -top-3 right-6 bg-emerald-600 text-white text-[10px] font-extrabold px-3 py-0.5 rounded-full uppercase tracking-wider shadow-sm">
@@ -868,11 +960,10 @@ export default function Home() {
               <button
                 key={cat.id}
                 onClick={() => setActiveTab(cat.id)}
-                className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all cursor-pointer ${
-                  activeTab === cat.id
-                    ? 'bg-emerald-600 text-white shadow-sm shadow-emerald-600/30'
-                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200/80'
-                }`}
+                className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all cursor-pointer ${activeTab === cat.id
+                  ? 'bg-emerald-600 text-white shadow-sm shadow-emerald-600/30'
+                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200/80'
+                  }`}
               >
                 {cat.label}
               </button>
@@ -1020,7 +1111,14 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 8. MALLSAMPAH "SOLUSI KAMI" (For Everyone, For Business, For Corporate) */}
+      {/* 7.5 PETA TITIK LOKASI PENYETORAN SAMPAH (DROP-OFF & BANK SAMPAH) */}
+      <section id="lokasi" className="py-16 md:py-20 bg-gradient-to-b from-white via-slate-50 to-white border-t border-slate-100">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <WasteDepositMap />
+        </div>
+      </section>
+
+      {/* 8. MALLSAMPAH "SOLUSI KAMI" (For Everyone, For Business) */}
       <section id="solusi" className="py-16 md:py-24 bg-slate-50 border-t border-slate-100">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-2xl mx-auto mb-14 space-y-3">
@@ -1031,11 +1129,11 @@ export default function Home() {
               Dukungan Spesifik Sesuai Kategori Pengguna
             </h2>
             <p className="text-sm text-slate-500">
-              Kami merancang solusi yang relevan bagi individu, pelaku bisnis kuliner, hingga perusahaan multinasional.
+              Kami merancang solusi yang relevan bagi individu hingga pelaku bisnis kuliner dan UMKM.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-5xl mx-auto">
             {solutions.map((sol, idx) => (
               <div
                 key={idx}
@@ -1633,7 +1731,7 @@ export default function Home() {
             </p>
             <div className="flex items-center gap-4">
               <Link to="/login" className="text-emerald-400 hover:underline">
-                Portal Administrator & Petugas
+                Masuk Akun (Nasabah & Petugas)
               </Link>
               <span>•</span>
               <span>Inspired by MallSampah & Modern Clean Architecture</span>

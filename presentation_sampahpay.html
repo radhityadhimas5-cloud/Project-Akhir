@@ -1,0 +1,1190 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SampahPay - Presentasi Proyek Akhir PENS (Full Screen)</title>
+  <style>
+    :root {
+      --primary: #059669;
+      --primary-dark: #064e3b;
+      --primary-light: #10b981;
+      --emerald-glow: rgba(16, 185, 129, 0.4);
+      --accent: #f59e0b;
+      --teal: #0d9488;
+      --blue: #2563eb;
+      --purple: #7c3aed;
+      --dark: #0f172a;
+      --slate: #334155;
+      --light-bg: #f8fafc;
+      --border: #e2e8f0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    html, body {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background-color: var(--dark);
+      color: var(--slate);
+    }
+
+    /* FULLSCREEN STAGE CANVAS (EDGE-TO-EDGE) */
+    #presentation-stage {
+      position: absolute;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: white;
+    }
+
+    /* INDIVIDUAL SLIDE (100% FULLSCREEN) */
+    .slide {
+      position: absolute;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      padding: 60px 80px 80px 80px;
+      box-sizing: border-box;
+      display: none;
+      flex-direction: column;
+      background: #ffffff;
+      overflow-y: auto;
+      z-index: 10;
+    }
+
+    .slide.active {
+      display: flex;
+      animation: slideInFade 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes slideInFade {
+      from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.99);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* ANIMATIONS FOR INNER ELEMENTS */
+    .slide.active .anim-1 { animation: fadeInChild 0.4s 0.05s ease-out both; }
+    .slide.active .anim-2 { animation: fadeInChild 0.4s 0.12s ease-out both; }
+    .slide.active .anim-3 { animation: fadeInChild 0.4s 0.20s ease-out both; }
+    .slide.active .anim-4 { animation: fadeInChild 0.4s 0.28s ease-out both; }
+
+    @keyframes fadeInChild {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* SLIDE TOP ROW & TAGS */
+    .slide-badge-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .slide-tag {
+      background: linear-gradient(135deg, #ecfdf5, #d1fae5);
+      color: var(--primary);
+      font-size: 0.85rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 6px 16px;
+      border-radius: 9999px;
+      border: 1px solid #a7f3d0;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .slide-pens-tag {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #64748b;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .slide-title {
+      font-size: 2.5rem;
+      font-weight: 800;
+      color: var(--dark);
+      letter-spacing: -0.025em;
+      line-height: 1.2;
+      margin-bottom: 8px;
+    }
+
+    .slide-desc {
+      font-size: 1.12rem;
+      color: #64748b;
+      margin-bottom: 30px;
+      line-height: 1.5;
+    }
+
+    /* FULLSCREEN GRIDS */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 28px;
+      flex: 1;
+      align-items: stretch;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+      flex: 1;
+      align-items: stretch;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+      flex: 1;
+      align-items: stretch;
+    }
+
+    /* LUXURY CARDS */
+    .card {
+      background: #f8fafc;
+      border: 1.5px solid var(--border);
+      border-radius: 20px;
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 16px 32px -8px rgba(0, 0, 0, 0.08);
+      border-color: #cbd5e1;
+    }
+
+    .card.highlight {
+      background: linear-gradient(145deg, #f0fdf4 0%, #ecfdf5 100%);
+      border-color: #a7f3d0;
+    }
+
+    .card.highlight:hover {
+      border-color: #34d399;
+      box-shadow: 0 16px 32px -8px rgba(5, 150, 105, 0.18);
+    }
+
+    .card.purple-card {
+      background: linear-gradient(145deg, #faf5ff 0%, #f3e8ff 100%);
+      border-color: #e9d5ff;
+    }
+
+    .card.amber-card {
+      background: linear-gradient(145deg, #fffbeb 0%, #fef3c7 100%);
+      border-color: #fde68a;
+    }
+
+    .card.blue-card {
+      background: linear-gradient(145deg, #eff6ff 0%, #dbeafe 100%);
+      border-color: #bfdbfe;
+    }
+
+    .card-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      background: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.6rem;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+      border: 1px solid rgba(0, 0, 0, 0.04);
+    }
+
+    .card h3 {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--dark);
+      margin-bottom: 10px;
+      line-height: 1.3;
+    }
+
+    .card p, .card ul {
+      font-size: 1rem;
+      color: #475569;
+      line-height: 1.6;
+    }
+
+    .card ul {
+      list-style-type: none;
+      padding-left: 0;
+    }
+
+    .card ul li {
+      margin-bottom: 10px;
+      position: relative;
+      padding-left: 22px;
+    }
+
+    .card ul li::before {
+      content: "•";
+      color: var(--primary);
+      font-size: 1.5rem;
+      position: absolute;
+      left: 2px;
+      top: -6px;
+    }
+
+    /* BADGES */
+    .badge {
+      display: inline-block;
+      padding: 5px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 800;
+    }
+    .badge-green { background: #dcfce7; color: #15803d; border: 1px solid #bbf7d0; }
+    .badge-blue { background: #dbeafe; color: #1d4ed8; border: 1px solid #bfdbfe; }
+    .badge-amber { background: #fef3c7; color: #b45309; border: 1px solid #fde68a; }
+    .badge-purple { background: #f3e8ff; color: #7e22ce; border: 1px solid #e9d5ff; }
+
+    /* TABLES */
+    table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 1.05rem;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1.5px solid var(--border);
+      margin-top: 10px;
+    }
+
+    th {
+      background: #f1f5f9;
+      text-align: left;
+      padding: 16px 22px;
+      font-weight: 800;
+      color: var(--dark);
+      border-bottom: 1.5px solid var(--border);
+    }
+
+    td {
+      padding: 16px 22px;
+      border-bottom: 1px solid #f1f5f9;
+      color: #475569;
+      background: white;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr:hover td {
+      background: #f8fafc;
+    }
+
+    /* STEP PROCESS CARD */
+    .step-card {
+      display: flex;
+      gap: 24px;
+      margin-bottom: 20px;
+      background: #f8fafc;
+      padding: 22px 28px;
+      border-radius: 18px;
+      border: 1.5px solid #e2e8f0;
+      align-items: center;
+      transition: all 0.25s;
+    }
+
+    .step-card:hover {
+      border-color: #34d399;
+      background: #f0fdf4;
+      transform: translateX(6px);
+    }
+
+    .step-badge {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-light));
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.3rem;
+      flex-shrink: 0;
+      box-shadow: 0 6px 14px var(--emerald-glow);
+    }
+
+    .step-content h4 {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--dark);
+      margin-bottom: 6px;
+    }
+
+    .step-content p {
+      font-size: 0.98rem;
+      color: #64748b;
+      line-height: 1.5;
+    }
+
+    /* FULL BLEED HERO SLIDE (SLIDE 1 & 15) */
+    .hero-slide {
+      background: linear-gradient(135deg, #064e3b 0%, #065f46 45%, #047857 100%) !important;
+      color: white !important;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      position: relative;
+      padding: 60px 80px !important;
+    }
+
+    .hero-glow {
+      position: absolute;
+      width: 600px;
+      height: 600px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(52, 211, 153, 0.28) 0%, transparent 70%);
+      filter: blur(70px);
+      pointer-events: none;
+    }
+
+    .hero-pens-tag {
+      background: rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(10px);
+      border: 1.5px solid rgba(255, 255, 255, 0.3);
+      padding: 10px 24px;
+      border-radius: 9999px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #fef08a;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 28px;
+    }
+
+    .hero-slide .slide-title {
+      color: white !important;
+      font-size: 4.5rem;
+      letter-spacing: -0.03em;
+      margin-bottom: 16px;
+      text-shadow: 0 6px 24px rgba(0, 0, 0, 0.25);
+    }
+
+    .hero-slide .slide-desc {
+      color: #a7f3d0 !important;
+      font-size: 1.45rem;
+      max-width: 950px;
+      margin: 0 auto 44px auto;
+      line-height: 1.6;
+    }
+
+    .hero-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+      background: rgba(0, 0, 0, 0.28);
+      backdrop-filter: blur(14px);
+      padding: 22px 36px;
+      border-radius: 22px;
+      border: 1.5px solid rgba(255, 255, 255, 0.15);
+      max-width: 1000px;
+      width: 100%;
+    }
+
+    .hero-meta-item {
+      text-align: left;
+    }
+
+    .hero-meta-item .meta-label {
+      font-size: 0.85rem;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-weight: 800;
+    }
+
+    .hero-meta-item .meta-val {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: white;
+      margin-top: 4px;
+    }
+
+    .slide-footer-row {
+      margin-top: auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      font-size: 0.9rem;
+      color: #94a3b8;
+    }
+
+    /* FLOATING PRESENTATION CONTROLS (BOTTOM FLOATING PILL) */
+    .floating-toolbar {
+      position: fixed;
+      bottom: 24px;
+      right: 32px;
+      background: rgba(15, 23, 42, 0.9);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1.5px solid rgba(255, 255, 255, 0.15);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+      padding: 8px 14px;
+      border-radius: 9999px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      z-index: 1000;
+      color: white;
+      transition: opacity 0.3s ease;
+    }
+
+    .floating-toolbar:hover {
+      background: rgba(15, 23, 42, 0.98);
+      border-color: rgba(52, 211, 153, 0.4);
+    }
+
+    .toolbar-btn {
+      background: rgba(255, 255, 255, 0.1);
+      border: none;
+      color: white;
+      padding: 7px 14px;
+      border-radius: 9999px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+
+    .toolbar-btn:hover {
+      background: var(--primary);
+      transform: translateY(-1px);
+    }
+
+    .toolbar-btn-primary {
+      background: linear-gradient(135deg, #059669, #10b981);
+      box-shadow: 0 2px 10px rgba(5, 150, 105, 0.4);
+    }
+
+    .toolbar-counter {
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: #cbd5e1;
+      padding: 0 8px;
+      min-width: 60px;
+      text-align: center;
+    }
+
+    /* SPEAKER NOTES DRAWER */
+    .speaker-notes-drawer {
+      position: fixed;
+      bottom: 80px;
+      right: 32px;
+      max-width: 500px;
+      background: #fffbeb;
+      border: 1.5px solid #fde68a;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.25);
+      border-radius: 16px;
+      padding: 16px 20px;
+      color: #92400e;
+      font-size: 0.92rem;
+      line-height: 1.5;
+      display: none;
+      z-index: 999;
+      animation: fadeIn 0.2s ease-in;
+    }
+
+    .speaker-notes-drawer.visible {
+      display: block;
+    }
+
+    /* PRINT STYLES */
+    @media print {
+      body, html {
+        overflow: visible !important;
+        height: auto !important;
+        background: transparent !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      #presentation-stage {
+        position: static !important;
+        overflow: visible !important;
+        height: auto !important;
+        width: 100% !important;
+      }
+      .floating-toolbar, .speaker-notes-drawer {
+        display: none !important;
+      }
+      .slide {
+        position: relative !important;
+        inset: auto !important;
+        display: flex !important;
+        width: 100vw !important;
+        height: 100vh !important;
+        page-break-after: always !important;
+        break-after: page !important;
+        overflow: hidden !important;
+        padding: 50px 70px !important;
+      }
+      .slide.hero-slide {
+        background: linear-gradient(135deg, #064e3b 0%, #065f46 45%, #047857 100%) !important;
+        color: white !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- FULLSCREEN STAGE -->
+  <div id="presentation-stage">
+
+    <!-- SLIDE 1: JUDUL UTAMA (FULL BLEED HERO) -->
+    <div class="slide hero-slide active" data-notes="Perkenalkan diri Anda dan anggota tim. Sebutkan program studi Sarjana Terapan Teknologi Rekayasa Internet dan kampus Politeknik Elektronika Negeri Surabaya (PENS). Jelaskan bahwa SampahPay hadir sebagai solusi menyeluruh dalam mendigitalisasi bank sampah berbasis web modern.">
+      <div class="hero-glow"></div>
+      <div class="hero-pens-tag anim-1">
+        🎓 Politeknik Elektronika Negeri Surabaya • Teknologi Rekayasa Internet
+      </div>
+      <h1 class="slide-title anim-2">SampahPay</h1>
+      <p class="slide-desc anim-3">
+        Sistem Informasi Bank Sampah & Pengelolaan Limbah Daur Ulang Terpadu Berbasis Web Menuju Ekonomi Sirkular Berkelanjutan
+      </p>
+      <div class="hero-meta-grid anim-4">
+        <div class="hero-meta-item">
+          <div class="meta-label">Program Studi</div>
+          <div class="meta-val">Teknologi Rekayasa Internet (TRI)</div>
+        </div>
+        <div class="hero-meta-item">
+          <div class="meta-label">Institusi / Kampus</div>
+          <div class="meta-val">PENS (Politeknik Elektronika Negeri Surabaya)</div>
+        </div>
+        <div class="hero-meta-item">
+          <div class="meta-label">Mata Kuliah / Projek</div>
+          <div class="meta-val">Workshop Teknologi Web dan Aplikasi</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 2: LATAR BELAKANG -->
+    <div class="slide" data-notes="Tekankan 3 masalah utama bank sampah konvensional: pencatatan manual di buku rawan hilang/salah hitung, nasabah repot bawa sampah ke lokasi, dan saldo nasabah tidak transparan.">
+      <div class="slide-badge-row anim-1">
+        <span class="slide-tag">Pendahuluan</span>
+        <span class="slide-pens-tag">PENS • Teknologi Rekayasa Internet</span>
+      </div>
+      <h2 class="slide-title anim-1">Latar Belakang & Urgensi Masalah</h2>
+      <p class="slide-desc anim-1">Tantangan nyata tata kelola bank sampah konvensional di tingkat masyarakat.</p>
+      
+      <div class="grid-3 anim-2">
+        <div class="card">
+          <div class="card-icon">📖</div>
+          <h3>Pencatatan Fisik Rawan Selisih</h3>
+          <p>Mayoritas bank sampah masih mengandalkan buku tulis kertas. Risiko kehilangan berkas fisik, kesalahan penjumlahan timbangan, dan sulitnya rekapitulasi data berkala.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">🚚</div>
+          <h3>Kendala Logistik & Pengangkutan</h3>
+          <p>Masyarakat enggan menyetor karena repot mengangkut sampah bervolume besar ke kantor bank sampah tanpa adanya sistem koordinasi armada jemput.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">📉</div>
+          <h3>Retensi Nasabah Rendah</h3>
+          <p>Tidak adanya transparansi harga komoditas terkini serta minimnya insentif penghargaan (gamifikasi) menyebabkan nasabah kehilangan motivasi memilah sampah.</p>
+        </div>
+      </div>
+      <div class="slide-footer-row">
+        <span>SampahPay • Workshop Teknologi Web dan Aplikasi</span>
+        <span>Halaman 2 / 15</span>
+      </div>
+    </div>
+
+    <!-- SLIDE 3: SOLUSI SISTEM -->
+    <div class="slide" data-notes="Jelaskan bahwa SampahPay adalah ekosistem menyeluruh (end-to-end), bukan sekadar aplikasi pencatatan, melainkan mencakup armada jemput, saldo dinamis, dan AI asisten.">
+      <div class="slide-badge-row anim-1">
+        <span class="slide-tag">Solusi Sistem</span>
+        <span class="slide-pens-tag">PENS • Teknologi Rekayasa Internet</span>
+      </div>
+      <h2 class="slide-title anim-1">Solusi Terpadu: Ekosistem SampahPay</h2>
+      <p class="slide-desc anim-1">Digitalisasi menyeluruh dari permohonan setoran hingga hilirisasi ke pengepul pabrik.</p>
+
+      <div class="grid-2 anim-2">
+        <div class="card highlight">
+          <div class="card-icon">🌐</div>
+          <h3>Portal Mandiri Nasabah (24/7)</h3>
+          <ul>
+            <li>Katalog harga sampah transparan per kilogram secara real-time.</li>
+            <li>Pilihan penyetoran fleksibel: <strong>Drop Off</strong> atau <strong>Armada Jemput</strong>.</li>
+            <li>Buku tabungan digital dengan saldo dan mutasi real-time.</li>
+            <li>Kalkulator dampak lingkungan (Reduksi $CO_2$ & Ekuivalen Pohon).</li>
+          </ul>
+        </div>
+        <div class="card highlight">
+          <div class="card-icon">⚙️</div>
+          <h3>Backoffice Pengelola & Keuangan Terpadu</h3>
+          <ul>
+            <li>Verifikasi penimbangan riil petugas lapangan secara digital.</li>
+            <li>Sinkronisasi otomatis ke stok gudang dan saldo nasabah.</li>
+            <li>Tata kelola keuangan bendahara (Approval pencairan, beban kasir).</li>
+            <li>Faktur penjualan ke pengepul pabrik dengan kalkulasi HPP & Laba.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="slide-footer-row">
+        <span>SampahPay • Workshop Teknologi Web dan Aplikasi</span>
+        <span>Halaman 3 / 15</span>
+      </div>
+    </div>
+
+    <!-- SLIDE 4: TUJUAN & MANFAAT -->
+    <div class="slide" data-notes="Sampaikan tujuan akademis dan manfaat praktis bagi nasabah, pengelola bank sampah, dan dampak lingkungan hidup.">
+      <div class="slide-badge-row anim-1">
+        <span class="slide-tag">Tujuan & Dampak</span>
+        <span class="slide-pens-tag">PENS • Teknologi Rekayasa Internet</span>
+      </div>
+      <h2 class="slide-title anim-1">Tujuan & Manfaat Pengembangan</h2>
+      <p class="slide-desc anim-1">Memberikan nilai tambah yang terukur bagi seluruh pemangku kepentingan.</p>
+
+      <div class="grid-3 anim-2">
+        <div class="card">
+          <div class="card-icon">👥</div>
+          <h3>Bagi Nasabah</h3>
+          <p>Kemudahan setor sampah dari rumah, transparansi saldo tabungan, penarikan saldo instan, dan reward poin loyalitas yang dapat ditukar pulsa/sembako.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">🏢</div>
+          <h3>Bagi Pengelola Bank</h3>
+          <p>Menghilangkan human-error pembukuan fisik, efisiensi kontrol stok gudang, otomasi faktur penjualan ke industri, dan transparansi bagi hasil SHU.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">🌱</div>
+          <h3>Bagi Lingkungan</h3>
+          <p>Meningkatkan laju daur ulang limbah anorganik rumah tangga dan mengalihkan sampah dari Tempat Pemrosesan Akhir (TPA) secara berkelanjutan.</p>
+        </div>
+      </div>
+      <div class="slide-footer-row">
+        <span>SampahPay • Workshop Teknologi Web dan Aplikasi</span>
+        <span>Halaman 4 / 15</span>
+      </div>
+    </div>
+
+    <!-- SLIDE 5: RBAC -->
+    <div class="slide" data-notes="Jelaskan bahwa sistem memiliki 4 hak akses yang terpisah dengan wewenang masing-masing untuk menjaga keamanan dan integritas operasional.">
+      <div class="slide-badge-row anim-1">
+        <span class="slide-tag">Aktor & Hak Akses</span>
+        <span class="slide-pens-tag">PENS • Teknologi Rekayasa Internet</span>
+      </div>
+      <h2 class="slide-title anim-1">Role-Based Access Control (RBAC)</h2>
+      <p class="slide-desc anim-1">Pemisahan hak akses yang ketat sesuai tugas pokok dan fungsi operasional.</p>
+
+      <div class="anim-2">
+        <table>
+          <thead>
+            <tr>
+              <th>Peran (Role)</th>
+              <th>Pengguna</th>
+              <th>Tanggung Jawab & Fitur Utama</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="badge badge-green">Nasabah</span></td>
+              <td>Masyarakat Anggota</td>
+              <td>Katalog harga, permohonan setoran jemput/drop-off, pantau saldo dinamis, penarikan saldo, tukar hadiah, konsultasi AI.</td>
+            </tr>
+            <tr>
+              <td><span class="badge badge-blue">Petugas / Staff</span></td>
+              <td>Operator Lapangan</td>
+              <td>Manajemen antrean jemput sampah, approval jadwal, validasi penimbangan riil, cetak struk resmi penerimaan.</td>
+            </tr>
+            <tr>
+              <td><span class="badge badge-amber">Bendahara</span></td>
+              <td>Pengelola Keuangan</td>
+              <td>Persetujuan penarikan saldo nasabah (cash-out), penjualan stok ke pengepul industri, biaya operasional, dan bagi hasil SHU.</td>
+            </tr>
+            <tr>
+              <td><span class="badge badge-purple">Administrator</span></td>
+              <td>Superadmin Pengelola</td>
+              <td>Master data jenis & kategori sampah, manajemen akun pengguna, audit rekapitulasi transaksi seluruh sistem.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="slide-footer-row">
+        <span>SampahPay • Workshop Teknologi Web dan Aplikasi</span>
+        <span>Halaman 5 / 15</span>
+      </div>
+    </div>
+
+    <!-- SLIDE 6: ARSITEKTUR TEKNOLOGI -->
+    <div class="slide" data-notes="Tunjukkan keunggulan tech stack modern: React 19 di sisi frontend untuk UI cepat dan responsif, Laravel RESTful API dengan arsitektur Repository Pattern, serta integrasi Gemini AI API.">
+      <div class="slide-badge-row anim-1">
+        <span class="slide-tag">Arsitektur & Tech Stack</span>
+        <span class="slide-pens-tag">PENS • Teknologi Rekayasa Internet</span>
+      </div>
+      <h2 class="slide-title anim-1">Arsitektur Sistem Terintegrasi</h2>
+      <p class="slide-desc anim-1">Menggabungkan Frontend modern, Backend tangguh, dan Layanan AI Generatif.</p>
+
+      <div class="grid-3 anim-2">
+        <div class="card blue-card">
+          <div class="card-icon">⚡</div>
+          <h3>Frontend (Client)</h3>
+          <ul>
+            <li><strong>React 19 & Vite:</strong> Rendering reaktif super-cepat.</li>
+            <li><strong>Tailwind CSS:</strong> Antarmuka konsisten & adaptif.</li>
+            <li><strong>Lucide Icons & Chart.js:</strong> Visualisasi grafik tren.</li>
+            <li><strong>Context API & Axios:</strong> Manajemen state & auth token.</li>
+          </ul>
+        </div>
+        <div class="card highlight">
+          <div class="card-icon">⚙️</div>
+          <h3>Backend (API Server)</h3>
+          <ul>
+            <li><strong>Laravel (PHP 8.2+):</strong> Framework web berstandar industri.</li>
+            <li><strong>RESTful API Architecture:</strong> Format JSON terstandar.</li>
+            <li><strong>Service-Repository Pattern:</strong> Pemisahan logika & data.</li>
+            <li><strong>Role Middleware:</strong> Pengamanan akses multi-role.</li>
+          </ul>
+        </div>
+        <div class="card purple-card">
+          <div class="card-icon">🤖</div>
+          <h3>AI & Persistensi</h3>
+          <ul>
+            <li><strong>Google Gemini API:</strong> Asisten pintar daur ulang 24/7.</li>
+            <li><strong>Multi-Process Store:</strong> Persistensi data tersinkronisasi.</li>
+            <li><strong>Slip & Thermal Engine:</strong> Cetak struk kasir & bukti setor.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="slide-footer-row">
+        <span>SampahPay • Workshop Teknologi Web dan Aplikasi</span>
+        <span>Halaman 6 / 15</span>
+      </div>
+    </div>
+
+    <!-- SLIDE 7: ALUR 1 -->
+    <div class="slide" data-notes="Jelaskan alur penimbangan: nasabah mengajukan -> petugas jemput/drop off -> timbang riil -> sistem mengkreditkan saldo, poin, dan stok secara otomatis.">
+      <div class="slide-badge-row anim-1">
+        <span class="slide-tag">Alur Operasional</span>
+        <span class="slide-pens-tag">PENS • Teknologi Rekayasa Internet</span>
+      </div>
+      <h2 class="slide-title anim-1">Alur 1: Penyetoran & Validasi Timbangan</h2>
+      <p class="slide-desc anim-1">Siklus transparan dari pemilahan di rumah hingga pencatatan transaksi resmi.</p>
+
+      <div class="anim-2">
+        <div class="step-card">
+          <div class="step-badge">1</div>
+          <div class="step-content">
+            <h4>Pengajuan Setoran oleh Nasabah</h4>
+            <p>Nasabah memilih jenis sampah, perkiraan bobot, dan metode (Drop Off ke kantor atau Penjemputan armada ke alamat rumah).</p>
+          </div>
+        </div>
+        <div class="step-card">
+          <div class="step-badge">2</div>
+          <div class="step-content">
+            <h4>Konfirmasi & Penjadwalan Petugas</h4>
+            <p>Petugas operasional memverifikasi permohonan di antrean kerja dan menyetujui jadwal penjemputan armada.</p>
+          </div>
+        </div>
+        <div class="step-card">
+          <div class="step-badge">3</div>
+          <div class="step-content">
+            <h4>Penimbangan Riil & Auto-Sync Transaksi</h4>
+            <p>Petugas menimbang sampah secara riil. Sistem secara otomatis menghitung nilai rupiah, mengkreditkan saldo tabungan, menambah poin reward, dan menambah stok gudang secara real-time.</p>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer-row">
+        <span>SampahPay • Workshop Teknologi Web dan Aplikasi</span>
+        <span>Halaman 7 / 15</span>
+      </div>
+    </div>
+
+    <!-- SLIDE 8: ALUR 2 -->
+    <div class="slide" data-notes="Tekankan fitur saldo dinamis: saldo otomatis bertambah saat setor dan berkurang saat nasabah mengajukan penarikan atau tarik tunai di kasir. Jika bendahara menolak, ada fitur auto-refund otomatis.">
+      <div class="slide-badge-row anim-1">
+        <span class="slide-tag">Logika Finansial</span>
+        <span class="slide-pens-tag">PENS • Teknologi Rekayasa Internet</span>
+      </div>
+      <h2 class="slide-title anim-1">Alur 2: Saldo Tabungan Dinamis & Auto-Refund</h2>
+      <p class="slide-desc anim-1">Pengelolaan mutasi kas nasabah yang akurat, real-time, dan aman.</p>
+
+      <div class="grid-2 anim-2">
+        <div class="card highlight">
+          <div class="card-icon">➕</div>
+          <h3>Penambahan Saldo (Kredit)</h3>
+          <ul>
+            <li><strong>Setor Sampah Lapangan:</strong> Validasi penimbangan oleh petugas langsung menambah saldo tabungan.</li>
+            <li><strong>Bagi Hasil SHU:</strong> Dividen laba bank sampah dikreditkan proporsional ke saldo nasabah.</li>
+            <li><strong>Fitur Auto-Refund:</strong> Saldo otomatis dikembalikan jika pengajuan penarikan ditolak oleh Bendahara.</li>
+          </ul>
+        </div>
+        <div class="card amber-card">
+          <div class="card-icon">➖</div>
+          <h3>Pengurangan Saldo (Debit)</h3>
+          <ul>
+            <li><strong>Pencairan Tabungan Nasabah:</strong> Transfer bank atau e-wallet (DANA, Gopay, OVO) mendebit saldo seketika saat pengajuan.</li>
+            <li><strong>Penarikan Tunai Kasir:</strong> Petugas membayarkan uang tunai di loket dengan verifikasi saldo dan struk penarikan kasir resmi.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="slide-footer-row">
+        <span>SampahPay • Workshop Teknologi Web dan Aplikasi</span>
+        <span>Halaman 8 / 15</span>
+      </div>
+    </div>
+
+    <!-- SLIDE 9: ALUR 3 -->
+    <div class="slide" data-notes="Jelaskan bagaimana bank sampah memperoleh keuntungan: material di gudang dijual ke pabrik/pengepul besar dengan harga lebih tinggi dari harga beli nasabah, menghasilkan laba bersih setelah dipotong biaya operasional.">
+      <div class="slide-badge-row anim-1">
+        <span class="slide-tag">Ekonomi Sirkular</span>
+        <span class="slide-pens-tag">PENS • Teknologi Rekayasa Internet</span>
+      </div>
+      <h2 class="slide-title anim-1">Alur 3: Penjualan Pengepul & Bagi Hasil SHU</h2>
+      <p class="slide-desc anim-1">Mekanisme monetisasi sampah terpilah menuju keberlanjutan finansial.</p>
+
+      <div class="grid-3 anim-2">
+        <div class="card">
+          <div class="card-icon">🏭</div>
+          <h3>Penjualan ke Pengepul</h3>
+          <p>Stok gudang dijual ke industri daur ulang. Sistem mencatat harga jual, otomatis menghitung HPP (Harga Pokok Penjualan), dan menghasilkan <strong>Laba Kotor</strong>.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">📊</div>
+          <h3>Beban Operasional</h3>
+          <p>Bendahara mencatat biaya operasional seperti bahan bakar armada, karung logistik, dan perawatan timbangan untuk menghasilkan <strong>Laba Bersih</strong>.</p>
+        </div>
+        <div class="card highlight">
+          <div class="card-icon">🤝</div>
+          <h3>Pembagian SHU (35%)</h3>
+          <p>Sebesar 35% dari laba bersih dialokasikan dan dibagikan secara adil ke seluruh nasabah aktif sebagai dividen sosial ekonomi sirkular.</p>
+        </div>
+      </div>
+      <div class="slide-footer-row">
+        <span>SampahPay • Workshop Teknologi Web dan Aplikasi</span>
+        <span>Halaman 9 / 15</span>
+      </div>
+    </div>
+
+    <!-- SLIDE 10: GAMIFIKASI -->
+    <div class="slide" data-notes="Jelaskan konsep Dual-Reward: uang untuk nilai ekonomi sampah, poin untuk gamifikasi loyalitas agar masyarakat tidak bosan dan rajin menabung sampah.">
+      <div class="slide-badge-row anim-1">
+        <span class="slide-tag">Gamifikasi & Retensi</span>
+        <span class="slide-pens-tag">PENS • Teknologi Rekayasa Internet</span>
+      </div>
+      <h2 class="slide-title anim-1">Sistem Poin Reward & Katalog Hadiah</h2>
+      <p class="slide-desc anim-1">Membangun kebiasaan memilah sampah berkelanjutan dengan gamifikasi.</p>
+
+      <div class="grid-2 anim-2">
+        <div class="card highlight">
+          <div class="card-icon">🎁</div>
+          <h3>Mekanisme Poin Loyalitas</h3>
+          <ul>
+            <li><strong>Perolehan Poin:</strong> Setiap Rp 100 nilai sampah yang disetor memberikan 1 Poin Reward otomatis.</li>
+            <li><strong>Katalog Penukaran:</strong> Poin dapat ditukarkan voucher pulsa seluler, token PLN, sembako, dan merchandise ramah lingkungan.</li>
+            <li><strong>Dinamis & Real-Time:</strong> Saldo poin otomatis terpotong saat penukaran reward diproses.</li>
+          </ul>
+        </div>
+        <div class="card highlight">
+          <div class="card-icon">🌳</div>
+          <h3>Metrik Dampak Lingkungan (Eco-Impact)</h3>
+          <ul>
+            <li><strong>Karbon Dicegah:</strong> Setiap 1 kg sampah daur ulang mencegah pelepasan <strong>1.5 kg $CO_2$</strong> ke udara.</li>
+            <li><strong>Ekuivalen Pohon:</strong> Mengonversi akumulasi timbangan setara daya serap pohon hidup (1 kg sampah = 0.08 pohon).</li>
+            <li>Menumbuhkan rasa bangga dan kesadaran ekologis nasabah.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="slide-footer-row">
+        <span>SampahPay • Workshop Teknologi Web dan Aplikasi</span>
+        <span>Halaman 10 / 15</span>
+      </div>
+    </div>
+
+    <!-- SLIDE 11: AI GEMINI -->
+    <div class="slide" data-notes="Jelaskan peran AI Gemini sebagai asisten pintar 24/7 yang membantu nasabah mengetahui cara memilah sampah dan estimasi nilai jualnya secara interaktif.">
+      <div class="slide-badge-row anim-1">
+        <span class="slide-tag">Inovasi Teknologi AI</span>
+        <span class="slide-pens-tag">PENS • Teknologi Rekayasa Internet</span>
+      </div>
+      <h2 class="slide-title anim-1">Asisten Cerdas AI Daur Ulang (Gemini)</h2>
+      <p class="slide-desc anim-1">Edukasi pemilahan interaktif berbasis Large Language Model.</p>
+
+      <div class="grid-3 anim-2">
+        <div class="card purple-card">
+          <div class="card-icon">🤖</div>
+          <h3>24/7 Eco-Assistant</h3>
+          <p>Nasabah dapat bertanya kapan saja mengenai cara membersihkan botol plastik, jenis kardus yang diterima, hingga cara memilah minyak jelantah.</p>
+        </div>
+        <div class="card purple-card">
+          <div class="card-icon">⚡</div>
+          <h3>Integrasi Gemini API</h3>
+          <p>Terhubung langsung dengan Google Gemini API melalui layanan backend yang dirancang khusus memahami konteks bank sampah Indonesia.</p>
+        </div>
+        <div class="card purple-card">
+          <div class="card-icon">💡</div>
+          <h3>Edukasi Presisi</h3>
+          <p>Membantu meminimalisir kesalahan pemilahan sampah dari rumah sehingga sampah yang disetorkan memiliki nilai jual yang optimal.</p>
+        </div>
+      </div>
+      <div class="slide-footer-row">
+        <span>SampahPay • Workshop Teknologi Web dan Aplikasi</span>
+        <span>Halaman 11 / 15</span>
+      </div>
+    </div>
+
+    <!-- SLIDE 12: KOMPARASI -->
+    <div class="slide" data-notes="Bandingkan langsung bank sampah tradisional vs SampahPay. Tunjukkan peningkatan efisiensi dan transparansi yang masif.">
+      <div class="slide-badge-row anim-1">
+        <span class="slide-tag">Komparasi</span>
+        <span class="slide-pens-tag">PENS • Teknologi Rekayasa Internet</span>
+      </div>
+      <h2 class="slide-title anim-1">Keunggulan Dibanding Sistem Konvensional</h2>
+      <p class="slide-desc anim-1">Perbandingan nyata efisiensi dan transparansi operasional.</p>
+
+      <div class="anim-2">
+        <table>
+          <thead>
+            <tr>
+              <th>Indikator</th>
+              <th>Bank Sampah Konvensional</th>
+              <th>Platform SampahPay</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Pencatatan Data</strong></td>
+              <td>Buku fisik kertas, rawan rusak/selisih</td>
+              <td>Tersinkronisasi otomatis di Cloud/Database</td>
+            </tr>
+            <tr>
+              <td><strong>Layanan Pengambilan</strong></td>
+              <td>Nasabah harus datang dan antre</td>
+              <td>Tersedia permohonan armada jemput sampah</td>
+            </tr>
+            <tr>
+              <td><strong>Transparansi Tabungan</strong></td>
+              <td>Hanya tercatat di buku nasabah</td>
+              <td>Buku tabungan digital real-time 24 jam</td>
+            </tr>
+            <tr>
+              <td><strong>Bukti Transaksi</strong></td>
+              <td>Tulisan tangan nota kertas</td>
+              <td>Struk digital resmi dan format thermal printer</td>
+            </tr>
+            <tr>
+              <td><strong>Dukungan Edukasi</strong></td>
+              <td>Brosur fisik terbatas</td>
+              <td>Asisten AI interaktif dengan Google Gemini</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="slide-footer-row">
+        <span>SampahPay • Workshop Teknologi Web dan Aplikasi</span>
+        <span>Halaman 12 / 15</span>
+      </div>
+    </div>
+
+    <!-- SLIDE 13: UI SHOWCASE -->
+    <div class="slide" data-notes="Jelaskan bahwa seluruh modul telah diimplementasikan secara utuh, mulai dari portal nasabah hingga dashboard admin dan bendahara.">
+      <div class="slide-badge-row anim-1">
+        <span class="slide-tag">Hasil Implementasi</span>
+        <span class="slide-pens-tag">PENS • Teknologi Rekayasa Internet</span>
+      </div>
+      <h2 class="slide-title anim-1">Implementasi Antarmuka Sistem (UI/UX)</h2>
+      <p class="slide-desc anim-1">Desain modern, intuitif, ramah pengguna, dan responsif di berbagai perangkat.</p>
+
+      <div class="grid-4 anim-2">
+        <div class="card">
+          <div class="card-icon">📱</div>
+          <h3>User Portal</h3>
+          <p>Hero card personal, 4 metrik saldo & poin dinamis, formulir jemput armada, katalog komoditas.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">⚖️</div>
+          <h3>Operasional Staff</h3>
+          <p>Antrean permohonan setoran, modul timbang riil, kasir penarikan tunai, kontrol stok gudang.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">💰</div>
+          <h3>Keuangan Bendahara</h3>
+          <p>Persetujuan transfer dana nasabah, faktur penjualan ke pengepul, pembagian dividen SHU.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">🧾</div>
+          <h3>Bukti Struk Cetak</h3>
+          <p>Struk thermal dan surat jalan resmi dengan barcode verifikasi transaksi.</p>
+        </div>
+      </div>
+      <div class="slide-footer-row">
+        <span>SampahPay • Workshop Teknologi Web dan Aplikasi</span>
+        <span>Halaman 13 / 15</span>
+      </div>
+    </div>
+
+    <!-- SLIDE 14: KESIMPULAN -->
+    <div class="slide" data-notes="Tarik kesimpulan bahwa projek akhir ini berhasil menjawab rumusan masalah dengan membangun solusi digital terintegrasi yang siap diuji dan digunakan.">
+      <div class="slide-badge-row anim-1">
+        <span class="slide-tag">Penutup</span>
+        <span class="slide-pens-tag">PENS • Teknologi Rekayasa Internet</span>
+      </div>
+      <h2 class="slide-title anim-1">Kesimpulan Hasil Proyek Akhir</h2>
+      <p class="slide-desc anim-1">Pencapaian utama pengembangan platform SampahPay.</p>
+
+      <div class="grid-3 anim-2">
+        <div class="card highlight">
+          <div class="card-icon">✅</div>
+          <h3>Digitalisasi Menyeluruh</h3>
+          <p>Berhasil mengotomatisasi seluruh siklus bank sampah: dari setoran nasabah, penimbangan petugas, hingga penjualan stok ke industri daur ulang.</p>
+        </div>
+        <div class="card highlight">
+          <div class="card-icon">✅</div>
+          <h3>Keandalan Sistem</h3>
+          <p>Arsitektur React 19 dan Laravel Service-Repository menjamin performa cepat, data saldo yang dinamis, serta perlindungan auto-refund yang andal.</p>
+        </div>
+        <div class="card highlight">
+          <div class="card-icon">✅</div>
+          <h3>Pemberdayaan Ekonomi</h3>
+          <p>Membuktikan bahwa sampah bernilai ekonomi nyata dan mampu menciptakan ekonomi sirkular yang bermanfaat bagi masyarakat luas.</p>
+        </div>
+      </div>
+      <div class="slide-footer-row">
+        <span>SampahPay • Workshop Teknologi Web dan Aplikasi</span>
+        <span>Halaman 14 / 15</span>
+      </div>
+    </div>
+
+    <!-- SLIDE 15: PENUTUP -->
+    <div class="slide hero-slide" data-notes="Sampaikan rencana masa depan (aplikasi mobile dan integrasi IoT timbangan otomatis), lalu tutup presentasi dengan santun dan buka sesi tanya jawab.">
+      <div class="hero-glow"></div>
+      <div class="hero-pens-tag anim-1">
+        🚀 Politeknik Elektronika Negeri Surabaya • Teknologi Rekayasa Internet
+      </div>
+      <h2 class="slide-title anim-2" style="font-size: 3.8rem;">Terima Kasih</h2>
+      <p class="slide-desc anim-3">
+        "Mengubah Sampah Menjadi Berkah, Bersama Menjaga Bumi untuk Generasi Masa Depan."
+      </p>
+
+      <div class="hero-meta-grid anim-4" style="margin-bottom: 24px; grid-template-columns: repeat(2, 1fr); max-width: 780px;">
+        <div class="hero-meta-item">
+          <div class="meta-label">Payment Gateway</div>
+          <div class="meta-val">Pencairan Otomatis via Midtrans / Xendit</div>
+        </div>
+        <div class="hero-meta-item">
+          <div class="meta-label">Sesi Diskusi</div>
+          <div class="meta-val">Tanya & Jawab (Q&A) Terbuka</div>
+        </div>
+      </div>
+
+      <div style="font-size: 1.2rem; font-weight: 700; color: #fef08a;">
+        Silakan Mengajukan Pertanyaan
+      </div>
+    </div>
+
+  </div>
+
+  <!-- SPEAKER NOTES DRAWER (FLOATING) -->
+  <div class="speaker-notes-drawer" id="notesDrawer">
+    <strong style="color: #78350f; display: block; margin-bottom: 6px;">🎤 Skrip Catatan Pembicara:</strong>
+    <span id="notesContent"></span>
+  </div>
+
+  <!-- FLOATING MINIMAL TOOLBAR (NON-INTRUSIVE) -->
+  <div class="floating-toolbar">
+    <button class="toolbar-btn" id="prevBtn" onclick="changeSlide(-1)" title="Slide Sebelumnya (Panah Kiri)">◀</button>
+    <span class="toolbar-counter" id="slideIndicator">1 / 15</span>
+    <button class="toolbar-btn" id="nextBtn" onclick="changeSlide(1)" title="Slide Selanjutnya (Panah Kanan / Spasi)">▶</button>
+    <button class="toolbar-btn" onclick="toggleNotes()" title="Buka Catatan Pembicara (N)">🎤 Catatan</button>
+    <button class="toolbar-btn toolbar-btn-primary" onclick="toggleFullscreen()" title="Layar Penuh (F)">⛶ Layar Penuh</button>
+    <button class="toolbar-btn" onclick="window.print()" title="Simpan / Cetak PDF">📥 PDF</button>
+  </div>
+
+  <script>
+    let currentSlide = 0;
+    const slides = document.querySelectorAll('.slide');
+    const totalSlides = slides.length;
+    const slideIndicator = document.getElementById('slideIndicator');
+    const notesDrawer = document.getElementById('notesDrawer');
+    const notesContent = document.getElementById('notesContent');
+
+    function updateSlide() {
+      slides.forEach((slide, idx) => {
+        slide.classList.toggle('active', idx === currentSlide);
+      });
+      slideIndicator.textContent = `${currentSlide + 1} / ${totalSlides}`;
+      
+      const currentNotes = slides[currentSlide].getAttribute('data-notes') || 'Tidak ada catatan khusus untuk slide ini.';
+      notesContent.textContent = currentNotes;
+    }
+
+    function changeSlide(direction) {
+      currentSlide += direction;
+      if (currentSlide < 0) currentSlide = 0;
+      if (currentSlide >= totalSlides) currentSlide = totalSlides - 1;
+      updateSlide();
+    }
+
+    function toggleNotes() {
+      notesDrawer.classList.toggle('visible');
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(err => {
+          console.warn(`Fullscreen error: ${err.message}`);
+        });
+      } else {
+        document.exitFullscreen();
+      }
+    }
+
+    // Keyboard Shortcuts
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+        e.preventDefault();
+        changeSlide(1);
+      } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+        e.preventDefault();
+        changeSlide(-1);
+      } else if (e.key.toLowerCase() === 'n') {
+        toggleNotes();
+      } else if (e.key.toLowerCase() === 'f') {
+        toggleFullscreen();
+      }
+    });
+
+    updateSlide();
+  </script>
+</body>
+</html>
