@@ -13,6 +13,7 @@ use App\Http\Controllers\TreasurerController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\UserPortalController;
 use App\Http\Controllers\WasteController;
+use App\Http\Controllers\WasteScannerController;
 use App\Http\Middleware\DevelopmentAuthMiddleware;
 use App\Http\Middleware\RoleMiddleware;
 use Illuminate\Support\Facades\Route;
@@ -50,6 +51,12 @@ Route::get('/settings/public', [SettingController::class, 'index']);
 Route::prefix('chatbot')->group(function () {
     Route::post('/message', [ChatbotController::class, 'chat']);
     Route::get('/suggestions', [ChatbotController::class, 'suggestions']);
+});
+
+// AI Smart Waste Inspection Scanner (Public & Instant)
+Route::prefix('waste/scan')->group(function () {
+    Route::get('/samples', [WasteScannerController::class, 'getSamples']);
+    Route::post('/', [WasteScannerController::class, 'scan']);
 });
 
 /*

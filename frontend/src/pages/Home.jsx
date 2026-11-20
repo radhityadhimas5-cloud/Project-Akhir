@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import WasteDepositMap from '../components/WasteDepositMap';
+import WasteScannerModal from '../components/WasteScannerModal';
 import {
+  Camera,
   Leaf,
   ArrowRight,
   CheckCircle2,
@@ -57,6 +59,7 @@ export default function Home() {
   const [newsletterSubmitted, setNewsletterSubmitted] = useState(false);
   const [inquirySubmitted, setInquirySubmitted] = useState(false);
   const [currentSlide, setCurrentSlide] = useState(0);
+  const [isScannerOpen, setIsScannerOpen] = useState(false);
   const navigate = useNavigate();
 
   const heroSlides = [
@@ -562,14 +565,22 @@ export default function Home() {
           </div>
 
           {/* Right Action Button (Green Pill CTA matching Image Structure) */}
-          <div className="flex items-center justify-between w-full xl:w-auto">
+          <div className="flex items-center justify-between w-full xl:w-auto gap-2.5">
             <span className="text-xs font-semibold text-slate-400 xl:hidden">
               Menu Navigasi
             </span>
 
+            <button
+              onClick={() => setIsScannerOpen(true)}
+              className="px-4 py-2 bg-emerald-500/10 hover:bg-emerald-500/20 active:scale-95 text-emerald-400 border border-emerald-500/30 font-bold rounded-full text-xs uppercase tracking-wider transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap ml-auto xl:ml-0"
+            >
+              <Camera className="w-3.5 h-3.5" />
+              <span>Scan Sampah AI</span>
+            </button>
+
             <Link
               to="/login"
-              className="px-6 py-2 bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-white font-bold rounded-full text-xs uppercase tracking-wider shadow-md shadow-emerald-500/25 transition-all flex items-center gap-2 group whitespace-nowrap ml-auto"
+              className="px-6 py-2 bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-white font-bold rounded-full text-xs uppercase tracking-wider shadow-md shadow-emerald-500/25 transition-all flex items-center gap-2 group whitespace-nowrap"
             >
               <span>Masuk Akun</span>
               <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
@@ -638,6 +649,16 @@ export default function Home() {
               </button>
             </div>
             <div className="pt-3 border-t border-slate-800 flex flex-col gap-2">
+              <button
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  setIsScannerOpen(true);
+                }}
+                className="w-full flex items-center justify-center gap-2 py-2.5 bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 rounded-full font-bold text-xs uppercase tracking-wider transition-all cursor-pointer"
+              >
+                <Camera className="w-4 h-4 text-emerald-400" />
+                <span>Scan Sampah AI</span>
+              </button>
               <Link
                 to="/login"
                 className="w-full flex items-center justify-center gap-2 py-2.5 bg-emerald-500 hover:bg-emerald-400 text-white rounded-full font-bold text-sm shadow-md transition-all uppercase tracking-wider"
@@ -711,10 +732,19 @@ export default function Home() {
           </p>
 
           {/* Centered Call-to-Action Buttons */}
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-2">
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-3.5 pt-2">
+            <button
+              onClick={() => setIsScannerOpen(true)}
+              className="w-full sm:w-auto px-7 py-3.5 bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 active:scale-95 text-white font-bold rounded-full shadow-lg shadow-emerald-500/30 border border-emerald-300/30 transition-all uppercase tracking-wider text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <Camera className="w-4 h-4" />
+              <span>Scan Kelayakan Sampah</span>
+              <span className="px-1.5 py-0.5 rounded-full bg-white/20 text-[10px] font-black uppercase">AI</span>
+            </button>
+
             <button
               onClick={() => navigate('/login')}
-              className="w-full sm:w-auto px-8 py-3.5 bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-white font-bold rounded-full shadow-lg shadow-emerald-500/30 transition-all uppercase tracking-wider text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer"
+              className="w-full sm:w-auto px-7 py-3.5 bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-bold rounded-full shadow-lg shadow-emerald-600/30 transition-all uppercase tracking-wider text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer"
             >
               <span>{heroSlides[currentSlide].primaryBtn}</span>
               <ArrowRight className="w-4 h-4" />
@@ -722,7 +752,7 @@ export default function Home() {
 
             <button
               onClick={() => scrollToSection(heroSlides[currentSlide].secondaryAction)}
-              className="w-full sm:w-auto px-8 py-3.5 bg-white/10 hover:bg-white/20 active:scale-95 text-white border border-white/30 font-bold rounded-full backdrop-blur-md transition-all uppercase tracking-wider text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer"
+              className="w-full sm:w-auto px-7 py-3.5 bg-white/10 hover:bg-white/20 active:scale-95 text-white border border-white/30 font-bold rounded-full backdrop-blur-md transition-all uppercase tracking-wider text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer"
             >
               <Calculator className="w-4 h-4 text-emerald-400" />
               <span>{heroSlides[currentSlide].secondaryBtn}</span>
@@ -813,6 +843,35 @@ export default function Home() {
                 Armada kurir siap menjemput sampah ke rumah, ruko, restoran, maupun kantor Anda pada waktu yang disepakati.
               </p>
             </div>
+          </div>
+
+          {/* AI Waste Scanner Feature Banner */}
+          <div className="mt-8 bg-gradient-to-r from-emerald-950 via-slate-900 to-teal-950 rounded-3xl p-6 sm:p-8 text-white flex flex-col md:flex-row items-center justify-between gap-6 shadow-xl border border-emerald-500/30 relative overflow-hidden">
+            <div className="absolute top-0 right-0 w-80 h-80 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
+            <div className="flex items-start sm:items-center gap-4 relative z-10">
+              <div className="w-14 h-14 rounded-2xl bg-emerald-500/20 border border-emerald-400/30 flex items-center justify-center text-emerald-400 shrink-0 shadow-lg shadow-emerald-950">
+                <Sparkles className="w-7 h-7" />
+              </div>
+              <div>
+                <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-bold uppercase tracking-wider mb-1.5 border border-emerald-400/30">
+                  <Camera className="w-3 h-3" />
+                  <span>Fitur Baru: AI Scanner Kelayakan Sampah</span>
+                </div>
+                <h3 className="text-lg sm:text-xl font-black text-white tracking-tight">
+                  Ragu Sampah Anda Layak Disetorkan ke Bank Sampah?
+                </h3>
+                <p className="text-xs sm:text-sm text-slate-300 mt-1 max-w-xl leading-relaxed">
+                  Arahkan kamera atau unggah foto sampah Anda. AI SampahPay akan mendeteksi jenis material, mengecek tingkat kebersihan, memberikan estimasi nilai Rp/kg, serta petunjuk persiapan agar diterima petugas.
+                </p>
+              </div>
+            </div>
+            <button
+              onClick={() => setIsScannerOpen(true)}
+              className="w-full md:w-auto px-7 py-3.5 bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-white font-bold rounded-full shadow-lg shadow-emerald-500/30 transition-all uppercase tracking-wider text-xs whitespace-nowrap flex items-center justify-center gap-2 cursor-pointer shrink-0 relative z-10"
+            >
+              <Camera className="w-4 h-4" />
+              <span>Buka Scanner AI</span>
+            </button>
           </div>
         </div>
       </section>
@@ -1739,6 +1798,29 @@ export default function Home() {
           </div>
         </div>
       </footer>
+
+      {/* Floating AI Scan Quick Button (Positioned bottom-left to avoid collision with Chatbot Widget on bottom-right) */}
+      <button
+        onClick={() => setIsScannerOpen(true)}
+        aria-label="Buka Waste Scanner AI"
+        className="fixed bottom-6 left-6 z-40 px-4 py-3 bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-bold rounded-full shadow-2xl shadow-emerald-950/40 border border-emerald-400/40 transition-all flex items-center gap-2.5 cursor-pointer group hover:shadow-emerald-500/30"
+      >
+        <div className="relative">
+          <Camera className="w-5 h-5 text-white" />
+          <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-emerald-300 animate-ping" />
+        </div>
+        <span className="text-xs uppercase tracking-wider font-extrabold hidden sm:inline">
+          Scan Sampah AI
+        </span>
+      </button>
+
+      {/* AI Waste Scanner Modal */}
+      <WasteScannerModal
+        isOpen={isScannerOpen}
+        onClose={() => setIsScannerOpen(false)}
+        onNavigateLocation={() => scrollToSection('lokasi')}
+        onNavigateCalc={() => scrollToSection('katalog')}
+      />
     </div>
   );
 }

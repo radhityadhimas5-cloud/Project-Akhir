@@ -147,4 +147,9 @@ export const treasurerAPI = {
   processWithdrawal: (id, data) => api.put(`/treasurer/withdrawals/${id}/process`, data),
 };
 
+export const wasteScannerAPI = {
+  getSamples: () => api.get('/waste/scan/samples'),
+  scan: (data) => api.post('/waste/scan', data),
+};
+
 export default api;
