@@ -22,3 +22,12 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+.env
+.env.*
+!.env.example
+!**/backend/.env.example
+!**/frontend/.env.example
+
+# Laravel (jaga-jaga kalau belum ada di backend/.gitignore)
+/backend/vendor
+/backend/storage/*.key
