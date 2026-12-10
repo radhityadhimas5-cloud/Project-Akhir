@@ -541,7 +541,7 @@ export default function Login() {
               <div className="flex items-center gap-2 text-slate-700">
                 <Mail className="w-3.5 h-3.5 text-emerald-600" />
                 <span className="font-semibold">Email Pengelola:</span>
-                <span className="text-slate-600">contact@sampahpay.com</span>
+                <span className="text-slate-600">sampahpay04@gmail.com</span>
               </div>
             </div>
 
