@@ -225,9 +225,8 @@ export default function Home() {
     <div className="min-h-screen bg-slate-50 text-slate-800 font-sans selection:bg-emerald-100 selection:text-emerald-800">
       {/* 1. MAIN TOP NAVIGATION BAR (Clean White Header matching Reference Style) */}
       <header
-        className={`sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-slate-200/80 transition-all duration-300 ${
-          scrolled ? 'py-2.5 shadow-md shadow-slate-900/5' : 'py-3.5'
-        }`}
+        className={`sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-slate-200/80 transition-all duration-300 ${scrolled ? 'py-2.5 shadow-md shadow-slate-900/5' : 'py-3.5'
+          }`}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
           {/* Brand Logo with Slogan */}
@@ -263,23 +262,20 @@ export default function Home() {
                   e.stopPropagation();
                   setActiveDropdown(activeDropdown === 'layanan' ? null : 'layanan');
                 }}
-                className={`hover:text-emerald-600 transition-colors cursor-pointer py-1 flex items-center gap-1 ${
-                  activeDropdown === 'layanan' ? 'text-emerald-600 font-bold' : ''
-                }`}
+                className={`hover:text-emerald-600 transition-colors cursor-pointer py-1 flex items-center gap-1 ${activeDropdown === 'layanan' ? 'text-emerald-600 font-bold' : ''
+                  }`}
               >
                 <span>Layanan</span>
                 <ChevronDown
-                  className={`w-3.5 h-3.5 transition-transform text-slate-400 group-hover:rotate-180 group-hover:text-emerald-600 ${
-                    activeDropdown === 'layanan' ? 'rotate-180 text-emerald-600' : ''
-                  }`}
+                  className={`w-3.5 h-3.5 transition-transform text-slate-400 group-hover:rotate-180 group-hover:text-emerald-600 ${activeDropdown === 'layanan' ? 'rotate-180 text-emerald-600' : ''
+                    }`}
                 />
               </button>
 
               {/* Seamless Hover Bridge & Container */}
               <div
-                className={`absolute top-full left-0 pt-2 w-72 z-50 animate-fadeIn ${
-                  activeDropdown === 'layanan' ? 'block' : 'hidden group-hover:block'
-                }`}
+                className={`absolute top-full left-0 pt-2 w-72 z-50 animate-fadeIn ${activeDropdown === 'layanan' ? 'block' : 'hidden group-hover:block'
+                  }`}
               >
                 <div className="bg-white rounded-2xl shadow-xl border border-slate-100 p-2 space-y-1">
                   <button
@@ -341,23 +337,20 @@ export default function Home() {
                   e.stopPropagation();
                   setActiveDropdown(activeDropdown === 'solusi' ? null : 'solusi');
                 }}
-                className={`hover:text-emerald-600 transition-colors cursor-pointer py-1 flex items-center gap-1 ${
-                  activeDropdown === 'solusi' ? 'text-emerald-600 font-bold' : ''
-                }`}
+                className={`hover:text-emerald-600 transition-colors cursor-pointer py-1 flex items-center gap-1 ${activeDropdown === 'solusi' ? 'text-emerald-600 font-bold' : ''
+                  }`}
               >
                 <span>Solusi Kami</span>
                 <ChevronDown
-                  className={`w-3.5 h-3.5 transition-transform text-slate-400 group-hover:rotate-180 group-hover:text-emerald-600 ${
-                    activeDropdown === 'solusi' ? 'rotate-180 text-emerald-600' : ''
-                  }`}
+                  className={`w-3.5 h-3.5 transition-transform text-slate-400 group-hover:rotate-180 group-hover:text-emerald-600 ${activeDropdown === 'solusi' ? 'rotate-180 text-emerald-600' : ''
+                    }`}
                 />
               </button>
 
               {/* Seamless Hover Bridge & Container */}
               <div
-                className={`absolute top-full left-0 pt-2 w-72 z-50 animate-fadeIn ${
-                  activeDropdown === 'solusi' ? 'block' : 'hidden group-hover:block'
-                }`}
+                className={`absolute top-full left-0 pt-2 w-72 z-50 animate-fadeIn ${activeDropdown === 'solusi' ? 'block' : 'hidden group-hover:block'
+                  }`}
               >
                 <div className="bg-white rounded-2xl shadow-xl border border-slate-100 p-2 space-y-1">
                   <button
@@ -435,23 +428,20 @@ export default function Home() {
                   e.stopPropagation();
                   setActiveDropdown(activeDropdown === 'lang' ? null : 'lang');
                 }}
-                className={`hover:text-emerald-600 transition-colors cursor-pointer py-1 flex items-center gap-1.5 text-slate-600 ${
-                  activeDropdown === 'lang' ? 'text-emerald-600 font-bold' : ''
-                }`}
+                className={`hover:text-emerald-600 transition-colors cursor-pointer py-1 flex items-center gap-1.5 text-slate-600 ${activeDropdown === 'lang' ? 'text-emerald-600 font-bold' : ''
+                  }`}
               >
                 <Globe className="w-4 h-4 text-emerald-600" />
                 <span>Indonesia</span>
                 <ChevronDown
-                  className={`w-3.5 h-3.5 text-slate-400 group-hover:rotate-180 transition-transform ${
-                    activeDropdown === 'lang' ? 'rotate-180 text-emerald-600' : ''
-                  }`}
+                  className={`w-3.5 h-3.5 text-slate-400 group-hover:rotate-180 transition-transform ${activeDropdown === 'lang' ? 'rotate-180 text-emerald-600' : ''
+                    }`}
                 />
               </button>
 
               <div
-                className={`absolute top-full right-0 pt-2 w-44 z-50 animate-fadeIn ${
-                  activeDropdown === 'lang' ? 'block' : 'hidden group-hover:block'
-                }`}
+                className={`absolute top-full right-0 pt-2 w-44 z-50 animate-fadeIn ${activeDropdown === 'lang' ? 'block' : 'hidden group-hover:block'
+                  }`}
               >
                 <div className="bg-white rounded-xl shadow-lg border border-slate-100 p-1.5 space-y-1">
                   <div className="px-3 py-2 rounded-lg bg-emerald-50 text-emerald-800 text-xs font-bold flex items-center justify-between">
@@ -558,9 +548,8 @@ export default function Home() {
         {heroSlides.map((slide, idx) => (
           <div
             key={slide.id}
-            className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${
-              currentSlide === idx ? 'opacity-100 scale-100' : 'opacity-0 scale-105 pointer-events-none'
-            }`}
+            className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${currentSlide === idx ? 'opacity-100 scale-100' : 'opacity-0 scale-105 pointer-events-none'
+              }`}
           >
             <img
               src={slide.image}
@@ -630,11 +619,10 @@ export default function Home() {
               key={idx}
               onClick={() => setCurrentSlide(idx)}
               aria-label={`Ke slide ${idx + 1}`}
-              className={`h-2.5 rounded-full transition-all cursor-pointer ${
-                currentSlide === idx
-                  ? 'w-8 bg-emerald-400 shadow-md shadow-emerald-400/50'
-                  : 'w-2.5 bg-white/40 hover:bg-white/70'
-              }`}
+              className={`h-2.5 rounded-full transition-all cursor-pointer ${currentSlide === idx
+                ? 'w-8 bg-emerald-400 shadow-md shadow-emerald-400/50'
+                : 'w-2.5 bg-white/40 hover:bg-white/70'
+                }`}
             />
           ))}
         </div>
@@ -1022,11 +1010,10 @@ export default function Home() {
                         {[1, 2, 3, 4, 5].map((starVal) => (
                           <Star
                             key={starVal}
-                            className={`w-4 h-4 ${
-                              starVal <= (rev.rating || 5)
-                                ? 'fill-amber-400 text-amber-400'
-                                : 'text-slate-200'
-                            }`}
+                            className={`w-4 h-4 ${starVal <= (rev.rating || 5)
+                              ? 'fill-amber-400 text-amber-400'
+                              : 'text-slate-200'
+                              }`}
                           />
                         ))}
                       </div>
@@ -1222,7 +1209,7 @@ export default function Home() {
                   </div>
                   <div>
                     <strong className="block text-slate-900 text-xs sm:text-sm">Email Resmi:</strong>
-                    <span className="text-slate-500">contact@sampahpay.com / support@sampahpay.com</span>
+                    <span className="text-slate-500">sampahpay04@gmail.com</span>
                   </div>
                 </div>
               </div>
@@ -1385,11 +1372,10 @@ export default function Home() {
                           title={`${starVal} Bintang`}
                         >
                           <Star
-                            className={`w-6 h-6 transition-colors ${
-                              active
-                                ? 'fill-amber-400 text-amber-400'
-                                : 'text-slate-200 hover:text-amber-300'
-                            }`}
+                            className={`w-6 h-6 transition-colors ${active
+                              ? 'fill-amber-400 text-amber-400'
+                              : 'text-slate-200 hover:text-amber-300'
+                              }`}
                           />
                         </button>
                       );
@@ -1581,7 +1567,7 @@ export default function Home() {
                 </div>
                 <div className="flex items-center gap-2.5">
                   <Mail className="w-4 h-4 text-emerald-400 shrink-0" />
-                  <span>contact@sampahpay.com</span>
+                  <span>sampahpay04@gmail.com</span>
                 </div>
               </div>
             </div>

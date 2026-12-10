@@ -205,11 +205,10 @@ export default function Login() {
                 <button
                   type="button"
                   onClick={() => handleSwitchPortal('user')}
-                  className={`py-2 px-3 rounded-xl text-xs font-semibold border transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
-                    activePortal === 'user'
-                      ? 'bg-emerald-50 border-emerald-500 text-emerald-800'
-                      : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
-                  }`}
+                  className={`py-2 px-3 rounded-xl text-xs font-semibold border transition-all flex items-center justify-center gap-1.5 cursor-pointer ${activePortal === 'user'
+                    ? 'bg-emerald-50 border-emerald-500 text-emerald-800'
+                    : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
+                    }`}
                 >
                   <Users2 className="w-3.5 h-3.5" />
                   <span>Nasabah / Warga</span>
@@ -218,11 +217,10 @@ export default function Login() {
                 <button
                   type="button"
                   onClick={() => handleSwitchPortal('admin')}
-                  className={`py-2 px-3 rounded-xl text-xs font-semibold border transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
-                    activePortal === 'admin'
-                      ? 'bg-slate-900 border-slate-900 text-white'
-                      : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
-                  }`}
+                  className={`py-2 px-3 rounded-xl text-xs font-semibold border transition-all flex items-center justify-center gap-1.5 cursor-pointer ${activePortal === 'admin'
+                    ? 'bg-slate-900 border-slate-900 text-white'
+                    : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
+                    }`}
                 >
                   <ShieldCheck className="w-3.5 h-3.5" />
                   <span>Petugas & Admin</span>
@@ -312,11 +310,10 @@ export default function Login() {
                 <button
                   type="submit"
                   disabled={loading}
-                  className={`w-full py-3 px-4 rounded-xl font-bold text-xs sm:text-sm shadow-md transition-all flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer active:scale-95 text-white ${
-                    activePortal === 'user'
-                      ? 'bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 shadow-emerald-600/25'
-                      : 'bg-gradient-to-r from-slate-900 to-slate-800 hover:from-black hover:to-slate-900 shadow-slate-900/20'
-                  }`}
+                  className={`w-full py-3 px-4 rounded-xl font-bold text-xs sm:text-sm shadow-md transition-all flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer active:scale-95 text-white ${activePortal === 'user'
+                    ? 'bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 shadow-emerald-600/25'
+                    : 'bg-gradient-to-r from-slate-900 to-slate-800 hover:from-black hover:to-slate-900 shadow-slate-900/20'
+                    }`}
                 >
                   {loading ? (
                     <>

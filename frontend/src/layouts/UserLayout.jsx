@@ -117,11 +117,10 @@ export default function UserLayout() {
                 <Link
                   key={item.to}
                   to={item.to}
-                  className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-[13px] font-semibold transition-all whitespace-nowrap ${
-                    isActive
-                      ? 'bg-emerald-50 text-emerald-700 font-bold'
-                      : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/80'
-                  }`}
+                  className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-[13px] font-semibold transition-all whitespace-nowrap ${isActive
+                    ? 'bg-emerald-50 text-emerald-700 font-bold'
+                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/80'
+                    }`}
                 >
                   <Icon className="w-4 h-4 shrink-0" />
                   <span>{item.label}</span>
@@ -161,11 +160,10 @@ export default function UserLayout() {
             <Link
               to="/user/notifications"
               title="Notifikasi"
-              className={`relative hidden lg:flex items-center justify-center w-9 h-9 rounded-xl border transition-colors ${
-                location.pathname === '/user/notifications'
-                  ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
-                  : 'bg-white border-slate-200/80 text-slate-600 hover:bg-slate-50 hover:text-slate-900'
-              }`}
+              className={`relative hidden lg:flex items-center justify-center w-9 h-9 rounded-xl border transition-colors ${location.pathname === '/user/notifications'
+                ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
+                : 'bg-white border-slate-200/80 text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+                }`}
             >
               <Bell className="w-4 h-4" />
               <span className="w-2 h-2 rounded-full bg-rose-500 ring-2 ring-white absolute top-1.5 right-1.5" />
@@ -268,9 +266,8 @@ export default function UserLayout() {
                   key={item.to}
                   to={item.to}
                   onClick={() => setMobileMenuOpen(false)}
-                  className={`flex items-center justify-between p-2.5 rounded-xl text-xs font-semibold ${
-                    isActive ? 'bg-emerald-600 text-white' : 'text-slate-700 hover:bg-slate-50'
-                  }`}
+                  className={`flex items-center justify-between p-2.5 rounded-xl text-xs font-semibold ${isActive ? 'bg-emerald-600 text-white' : 'text-slate-700 hover:bg-slate-50'
+                    }`}
                 >
                   <div className="flex items-center gap-2.5">
                     <Icon className="w-4 h-4" />
@@ -322,7 +319,7 @@ export default function UserLayout() {
           <div className="flex items-center gap-4 text-[11px] text-slate-400">
             <span>Bantuan & Hotline: 0887-1387-771</span>
             <span>•</span>
-            <span>contact@sampahpay.com</span>
+            <span>sampahpay04@gmail.com</span>
           </div>
         </div>
       </footer>
@@ -331,9 +328,8 @@ export default function UserLayout() {
       <div className="fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200/80 px-2 py-1.5 flex items-center justify-around md:hidden">
         <Link
           to="/user/dashboard"
-          className={`flex flex-col items-center gap-0.5 py-1 px-2 rounded-xl text-[10px] font-semibold ${
-            location.pathname === '/user/dashboard' ? 'text-emerald-600 font-bold' : 'text-slate-500'
-          }`}
+          className={`flex flex-col items-center gap-0.5 py-1 px-2 rounded-xl text-[10px] font-semibold ${location.pathname === '/user/dashboard' ? 'text-emerald-600 font-bold' : 'text-slate-500'
+            }`}
         >
           <LayoutDashboard className="w-4 h-4" />
           <span>Beranda</span>
@@ -341,9 +337,8 @@ export default function UserLayout() {
 
         <Link
           to="/user/waste"
-          className={`flex flex-col items-center gap-0.5 py-1 px-2 rounded-xl text-[10px] font-semibold ${
-            location.pathname === '/user/waste' ? 'text-emerald-600 font-bold' : 'text-slate-500'
-          }`}
+          className={`flex flex-col items-center gap-0.5 py-1 px-2 rounded-xl text-[10px] font-semibold ${location.pathname === '/user/waste' ? 'text-emerald-600 font-bold' : 'text-slate-500'
+            }`}
         >
           <Recycle className="w-4 h-4" />
           <span>Katalog</span>
@@ -360,9 +355,8 @@ export default function UserLayout() {
 
         <Link
           to="/user/history"
-          className={`flex flex-col items-center gap-0.5 py-1 px-2 rounded-xl text-[10px] font-semibold ${
-            location.pathname === '/user/history' ? 'text-emerald-600 font-bold' : 'text-slate-500'
-          }`}
+          className={`flex flex-col items-center gap-0.5 py-1 px-2 rounded-xl text-[10px] font-semibold ${location.pathname === '/user/history' ? 'text-emerald-600 font-bold' : 'text-slate-500'
+            }`}
         >
           <ReceiptText className="w-4 h-4" />
           <span>Riwayat</span>
@@ -370,9 +364,8 @@ export default function UserLayout() {
 
         <Link
           to="/user/rewards"
-          className={`flex flex-col items-center gap-0.5 py-1 px-2 rounded-xl text-[10px] font-semibold ${
-            location.pathname === '/user/rewards' ? 'text-emerald-600 font-bold' : 'text-slate-500'
-          }`}
+          className={`flex flex-col items-center gap-0.5 py-1 px-2 rounded-xl text-[10px] font-semibold ${location.pathname === '/user/rewards' ? 'text-emerald-600 font-bold' : 'text-slate-500'
+            }`}
         >
           <Gift className="w-4 h-4" />
           <span>Poin</span>
