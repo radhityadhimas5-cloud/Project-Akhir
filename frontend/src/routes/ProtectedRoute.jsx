@@ -27,7 +27,9 @@ export default function ProtectedRoute({
 
   // If specific allowed roles are required
   if (allowedRoles && Array.isArray(allowedRoles)) {
-    if (!allowedRoles.includes(user?.role)) {
+    const userRoleLower = (user?.role || '').trim().toLowerCase();
+    const allowedLower = allowedRoles.map((r) => r.trim().toLowerCase());
+    if (!allowedLower.includes(userRoleLower)) {
       if (isRegularUser) {
         return <Navigate to="/user/dashboard" replace />;
       }

@@ -10,9 +10,9 @@ class UserRepository extends BaseTemporaryRepository
     protected string $idPrefix = 'USR';
     protected SupabaseService $supabaseService;
 
-    public function __construct(SupabaseService $supabaseService)
+    public function __construct(?SupabaseService $supabaseService = null)
     {
-        $this->supabaseService = $supabaseService;
+        $this->supabaseService = $supabaseService ?? app(SupabaseService::class);
     }
 
     public function findByEmail(string $email): ?array
@@ -45,18 +45,39 @@ class UserRepository extends BaseTemporaryRepository
                 return $user;
             }
         }
-        return parent::find($id);
+
+        // Direct fallback to local store (avoid parent::find calling overridden $this->all())
+        foreach (parent::all() as $user) {
+            if (isset($user['id']) && $user['id'] === $id) {
+                return $user;
+            }
+        }
+        return null;
     }
 
     public function all(array $filters = []): array
     {
+        $localUsers = parent::all($filters);
+
         if ($this->supabaseService->isConfigured()) {
-            $users = $this->supabaseService->get('users', ['select' => '*']);
-            if (!empty($users)) {
-                return $users;
+            $supaUsers = $this->supabaseService->get('users', ['select' => '*']);
+            if (!empty($supaUsers)) {
+                $merged = [];
+                foreach ($localUsers as $lu) {
+                    if (isset($lu['id'])) {
+                        $merged[$lu['id']] = $lu;
+                    }
+                }
+                foreach ($supaUsers as $su) {
+                    if (isset($su['id'])) {
+                        $merged[$su['id']] = $su;
+                    }
+                }
+                return array_values($merged);
             }
         }
-        return parent::all($filters);
+
+        return $localUsers;
     }
 
     public function create(array $data): array
@@ -122,7 +143,7 @@ class UserRepository extends BaseTemporaryRepository
             ],
             [
                 'id' => 'USR-003',
-                'name' => 'Siti Nurhaliza',
+                'name' => 'Rebyo Bintara Valensa',
                 'email' => 'bendahara@sampahpay.com',
                 'password' => 'password123',
                 'role' => 'Bendahara',

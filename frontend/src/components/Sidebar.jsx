@@ -148,8 +148,8 @@ export default function Sidebar({ isOpen, onClose }) {
       >
         {/* Brand Header */}
         <div className="h-16 px-5 flex items-center gap-3 border-b border-slate-100 bg-white">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-500 text-white flex items-center justify-center shadow-md shadow-emerald-500/20">
-            <Leaf className="w-5 h-5" />
+          <div className="w-10 h-10 rounded-xl overflow-hidden bg-white flex items-center justify-center shadow-md shadow-emerald-500/20 border border-slate-100 p-0.5">
+            <img src="/logo.png" alt="Logo SampahPay" className="w-full h-full object-contain" />
           </div>
           <div>
             <h1 className="font-bold text-slate-900 text-base leading-tight tracking-tight">
@@ -174,7 +174,8 @@ export default function Sidebar({ isOpen, onClose }) {
           </div>
 
           {navItems.map((item) => {
-            if (item.roles && !item.roles.includes(userRole) && !isAdmin) return null;
+            const roleLower = (userRole || '').trim().toLowerCase();
+            if (item.roles && !item.roles.some((r) => r.toLowerCase() === roleLower) && !isAdmin) return null;
 
             return (
               <NavLink

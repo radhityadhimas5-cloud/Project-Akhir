@@ -19,10 +19,6 @@ export default function UserNotifications() {
   const [loading, setLoading] = useState(true);
   const [filterType, setFilterType] = useState('ALL');
 
-  useEffect(() => {
-    fetchNotifications();
-  }, []);
-
   const fetchNotifications = async () => {
     setLoading(true);
     try {
@@ -36,6 +32,10 @@ export default function UserNotifications() {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    fetchNotifications();
+  }, []);
 
   const handleMarkAllRead = () => {
     setNotifications((prev) =>

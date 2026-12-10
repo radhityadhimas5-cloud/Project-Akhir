@@ -17,6 +17,7 @@ import {
   CheckCircle2,
   Receipt,
   Scale,
+  Camera,
 } from 'lucide-react';
 import { transactionAPI, customerAPI, wasteAPI } from '../services/api';
 import DataTable from '../components/DataTable';
@@ -24,6 +25,7 @@ import Modal from '../components/Modal';
 import ConfirmDialog from '../components/ConfirmDialog';
 import Loading from '../components/Loading';
 import ReceiptModal from '../components/ReceiptModal';
+import WasteScannerModal from '../components/WasteScannerModal';
 import { useAuth } from '../contexts/AuthContext';
 import { formatRupiah, formatWeight, formatDateTime, formatDate } from '../utils/formatters';
 
@@ -41,6 +43,7 @@ export default function Transactions() {
   // Modals
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  const [isScannerOpen, setIsScannerOpen] = useState(false);
   const [selectedTrx, setSelectedTrx] = useState(null);
   const [receiptTrx, setReceiptTrx] = useState(null);
   const [submitting, setSubmitting] = useState(false);
@@ -87,15 +90,6 @@ export default function Transactions() {
     loadData();
   }, [customerFilter, startDateFilter, endDateFilter]);
 
-  // Open modal if URL query param has ?create=true
-  useEffect(() => {
-    const params = new URLSearchParams(location.search);
-    if (params.get('create') === 'true') {
-      const targetCustId = params.get('customer_id') || '';
-      handleOpenCreateModal(targetCustId);
-    }
-  }, [location.search, customers, wasteItems]);
-
   const handleOpenCreateModal = (prefillCustomerId = '') => {
     setNewTransaction({
       customer_id: prefillCustomerId || (customers[0]?.id || ''),
@@ -108,6 +102,40 @@ export default function Transactions() {
     });
     setErrorMessage('');
     setIsCreateModalOpen(true);
+  };
+
+  // Open modal if URL query param has ?create=true
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    if (params.get('create') === 'true') {
+      const targetCustId = params.get('customer_id') || '';
+      handleOpenCreateModal(targetCustId);
+    }
+  }, [location.search, customers, wasteItems]);
+
+  const handleScanComplete = (result) => {
+    if (result && wasteItems.length > 0) {
+      const resName = (result.item_name || '').toLowerCase();
+      const resMat = (result.material || '').toLowerCase();
+      const resCat = (result.category || '').toLowerCase();
+      const match = wasteItems.find((w) => {
+        const name = w.name.toLowerCase();
+        return resName.includes(name) || name.includes(resMat) || name.includes(resCat);
+      });
+      if (match) {
+        if (newTransaction.items.length === 1 && !newTransaction.items[0].waste_id) {
+          setNewTransaction((prev) => ({
+            ...prev,
+            items: [{ waste_id: match.id, weight: prev.items[0].weight || '' }],
+          }));
+        } else {
+          setNewTransaction((prev) => ({
+            ...prev,
+            items: [...prev.items, { waste_id: match.id, weight: '' }],
+          }));
+        }
+      }
+    }
   };
 
   const handleAddItemRow = () => {
@@ -580,14 +608,24 @@ export default function Transactions() {
                   <label className="text-xs font-semibold text-slate-700">
                     Item Sampah & Hasil Penimbangan *
                   </label>
-                  <button
-                    type="button"
-                    onClick={handleAddItemRow}
-                    className="text-xs font-semibold text-emerald-600 hover:text-emerald-700 flex items-center gap-1"
-                  >
-                    <Plus className="w-3.5 h-3.5" />
-                    <span>+ Tambah Baris Sampah</span>
-                  </button>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setIsScannerOpen(true)}
+                      className="text-xs font-semibold text-teal-700 bg-teal-50 hover:bg-teal-100 border border-teal-200 px-2.5 py-1 rounded-lg flex items-center gap-1 cursor-pointer transition-colors"
+                    >
+                      <Camera className="w-3.5 h-3.5" />
+                      <span>Scan Kelayakan AI</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleAddItemRow}
+                      className="text-xs font-semibold text-emerald-600 hover:text-emerald-700 flex items-center gap-1 cursor-pointer"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                      <span>+ Tambah Baris</span>
+                    </button>
+                  </div>
                 </div>
 
                 <div className="space-y-3 bg-slate-50/70 p-3 rounded-2xl border border-slate-200/70">
@@ -745,6 +783,13 @@ export default function Transactions() {
           transaction={receiptTrx}
         />
       )}
+
+      {/* Waste Scanner Modal for Staff Inspection during counter deposit */}
+      <WasteScannerModal
+        isOpen={isScannerOpen}
+        onClose={() => setIsScannerOpen(false)}
+        onScanComplete={handleScanComplete}
+      />
     </div>
   );
 }

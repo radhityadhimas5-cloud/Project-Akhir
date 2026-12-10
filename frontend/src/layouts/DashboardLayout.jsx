@@ -10,6 +10,12 @@ export default function DashboardLayout() {
   // Determine page title based on current path
   const getPageTitle = (pathname) => {
     if (pathname.startsWith('/dashboard')) return 'Dashboard Ikhtisar';
+    if (pathname.startsWith('/deposit-requests')) return 'Pengajuan & Timbangan Sampah';
+    if (pathname.startsWith('/warehouse-stock')) return 'Stok Gudang Komoditas';
+    if (pathname.startsWith('/waste-sales')) return 'Penjualan ke Pengepul';
+    if (pathname.startsWith('/pengepul')) return 'Data Mitra Pengepul';
+    if (pathname.startsWith('/expenses')) return 'Biaya Operasional';
+    if (pathname.startsWith('/treasury')) return 'Bagi Hasil & Penarikan Saldo';
     if (pathname.startsWith('/waste')) return 'Manajemen Jenis Sampah';
     if (pathname.startsWith('/categories')) return 'Kategori Sampah Daur Ulang';
     if (pathname.startsWith('/customers')) return 'Manajemen Nasabah & Mitra';

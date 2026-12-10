@@ -89,7 +89,7 @@ class ChatbotService
 
         $adminName = config('chatbot.administrator_name', 'Radhitya Dhimas Ardyansyah');
         $staffName = config('chatbot.staff_name', 'Imania Ambarwati');
-        $hotline = config('chatbot.hotline', '0811-4455-667');
+        $hotline = config('chatbot.hotline', '0887-1387-771');
         $email = config('chatbot.email', 'contact@sampahpay.com');
 
         return <<<EOT
@@ -239,7 +239,7 @@ EOT;
         $wasteItems = $this->wasteRepo->all();
         $adminName = config('chatbot.administrator_name', 'Radhitya Dhimas Ardyansyah');
         $staffName = config('chatbot.staff_name', 'Imania Ambarwati');
-        $hotline = config('chatbot.hotline', '0811-4455-667');
+        $hotline = config('chatbot.hotline', '0887-1387-771');
         $email = config('chatbot.email', 'contact@sampahpay.com');
 
         // Helper to format price
@@ -542,7 +542,7 @@ EOT;
                 . "• **Hotline / WhatsApp**: `{$hotline}` (Senin - Sabtu: 08.00 - 17.00 WIB)\n"
                 . "• **Email Korespondensi**: `{$email}`\n"
                 . "• **Email Bantuan**: `info@sampahpay.com`\n"
-                . "• **Alamat Kantor Pusat**: Jl. Pelita Harapan Indah No. 108, Jakarta Selatan 12160\n\n"
+                . "• **Alamat Kantor Pusat**: Jl. Gebang Lor No. 1, Gebang, Sukolilo, Surabaya, Jawa Timur\n\n"
                 . "👤 **Tim Pengelola Resmi**:\n"
                 . "• **Administrator**: {$adminName}\n"
                 . "• **Staff Operasional**: {$staffName}\n\n"

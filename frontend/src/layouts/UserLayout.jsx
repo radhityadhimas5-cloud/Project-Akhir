@@ -1,7 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom';
 import {
-  Leaf,
   LayoutDashboard,
   Recycle,
   ReceiptText,
@@ -15,8 +14,6 @@ import {
   Coins,
   ChevronDown,
   Sparkles,
-  Phone,
-  HelpCircle,
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { userPortalAPI } from '../services/api';
@@ -53,12 +50,12 @@ export default function UserLayout() {
     },
     {
       to: '/user/waste',
-      label: 'Katalog & Setor',
+      label: 'Katalog',
       icon: Recycle,
     },
     {
       to: '/user/history',
-      label: 'Riwayat Setor',
+      label: 'Riwayat',
       icon: ReceiptText,
     },
     {
@@ -66,6 +63,10 @@ export default function UserLayout() {
       label: 'Poin & Saldo',
       icon: Gift,
     },
+  ];
+
+  const mobileNavLinks = [
+    ...navLinks,
     {
       to: '/user/notifications',
       label: 'Notifikasi',
@@ -89,36 +90,19 @@ export default function UserLayout() {
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-800 flex flex-col font-sans selection:bg-emerald-100 selection:text-emerald-800 pb-16 md:pb-0">
-      {/* 1. TOP ANNOUNCEMENT / ECO IMPACT MINI BAR */}
-      <div className="bg-emerald-950 text-emerald-200 text-xs py-1.5 px-4 hidden sm:block">
-        <div className="max-w-7xl mx-auto flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-            <span>
-              <strong>Portal Nasabah SampahPay:</strong> Terima kasih telah aktif memilah sampah dan menjaga kelestarian bumi!
-            </span>
-          </div>
-          <div className="flex items-center gap-4 text-emerald-300 text-xs">
-            <span className="flex items-center gap-1">
-              <Phone className="w-3 h-3" /> Bantuan & Hotline: 0811-4455-667
-            </span>
-          </div>
-        </div>
-      </div>
-
-      {/* 2. MAIN USER NAVIGATION BAR */}
-      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-xs">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between h-16">
+      {/* MAIN USER NAVIGATION BAR */}
+      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-2xs">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4 h-16">
           {/* Logo Brand */}
-          <Link to="/user/dashboard" className="flex items-center gap-2.5 group">
-            <div className="w-9 h-9 rounded-2xl bg-gradient-to-tr from-emerald-600 to-teal-500 text-white flex items-center justify-center shadow-md shadow-emerald-600/25 group-hover:scale-105 transition-transform">
-              <Leaf className="w-5 h-5" />
+          <Link to="/user/dashboard" className="flex items-center gap-2.5 group shrink-0">
+            <div className="w-9 h-9 rounded-xl overflow-hidden bg-white border border-slate-200 flex items-center justify-center shadow-xs group-hover:scale-105 transition-transform p-0.5">
+              <img src="/logo.png" alt="Logo SampahPay" className="w-full h-full object-contain" />
             </div>
-            <div>
+            <div className="whitespace-nowrap">
               <span className="font-extrabold text-slate-900 text-base leading-tight tracking-tight block">
-                SampahPay
+                Sampah<span className="text-emerald-600">Pay</span>
               </span>
-              <span className="text-[10px] font-bold text-emerald-600 uppercase tracking-wider block -mt-0.5">
+              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block -mt-0.5">
                 Portal Nasabah
               </span>
             </div>
@@ -133,35 +117,32 @@ export default function UserLayout() {
                 <Link
                   key={item.to}
                   to={item.to}
-                  className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all relative ${
+                  className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-[13px] font-semibold transition-all whitespace-nowrap ${
                     isActive
                       ? 'bg-emerald-50 text-emerald-700 font-bold'
-                      : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                      : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/80'
                   }`}
                 >
-                  <Icon className="w-4 h-4" />
+                  <Icon className="w-4 h-4 shrink-0" />
                   <span>{item.label}</span>
-                  {item.badge && (
-                    <span className="w-2 h-2 rounded-full bg-rose-500 absolute top-2 right-2" />
-                  )}
                 </Link>
               );
             })}
           </nav>
 
           {/* Right Header Status Badges & Quick Action */}
-          <div className="flex items-center gap-2.5 sm:gap-3">
-            {/* Points & Saldo Badge */}
+          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+            {/* Compact Points & Saldo Pill */}
             <Link
               to="/user/rewards"
-              className="hidden sm:flex items-center gap-2 px-3 py-1.5 bg-emerald-50 hover:bg-emerald-100/80 border border-emerald-200 rounded-xl transition-colors cursor-pointer"
+              className="hidden sm:flex items-center gap-2 px-3 py-1.5 bg-emerald-50/90 hover:bg-emerald-100/80 border border-emerald-200/80 rounded-full transition-colors cursor-pointer whitespace-nowrap"
               title="Lihat Rincian Poin & Saldo Tabungan"
             >
-              <div className="flex items-center gap-1 text-xs font-bold text-emerald-800">
-                <Sparkles className="w-3.5 h-3.5 text-emerald-600" />
+              <span className="flex items-center gap-1 text-xs font-bold text-emerald-800">
+                <Sparkles className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
                 <span>{points.toLocaleString('id-ID')} Poin</span>
-              </div>
-              <span className="text-slate-300">|</span>
+              </span>
+              <span className="text-emerald-300">•</span>
               <span className="text-xs font-mono font-bold text-emerald-700">
                 {formatRupiah(balance)}
               </span>
@@ -170,17 +151,31 @@ export default function UserLayout() {
             {/* Quick Setor Action Button */}
             <Link
               to="/user/waste?action=deposit"
-              className="hidden md:flex items-center gap-1.5 px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-sm shadow-emerald-600/25 active:scale-95 transition-all"
+              className="hidden md:flex items-center gap-1.5 px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-xs shadow-emerald-600/20 active:scale-95 transition-all whitespace-nowrap"
             >
-              <Plus className="w-4 h-4" />
+              <Plus className="w-3.5 h-3.5 shrink-0" />
               <span>Setor Sampah</span>
             </Link>
 
+            {/* Compact Notification Bell */}
+            <Link
+              to="/user/notifications"
+              title="Notifikasi"
+              className={`relative hidden lg:flex items-center justify-center w-9 h-9 rounded-xl border transition-colors ${
+                location.pathname === '/user/notifications'
+                  ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
+                  : 'bg-white border-slate-200/80 text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+              }`}
+            >
+              <Bell className="w-4 h-4" />
+              <span className="w-2 h-2 rounded-full bg-rose-500 ring-2 ring-white absolute top-1.5 right-1.5" />
+            </Link>
+
             {/* User Dropdown */}
-            <div className="relative">
+            <div className="relative pl-1 sm:pl-2 sm:border-l border-slate-200/80">
               <button
                 onClick={() => setUserDropdownOpen(!userDropdownOpen)}
-                className="flex items-center gap-2 p-1.5 rounded-xl hover:bg-slate-100 transition-colors cursor-pointer"
+                className="flex items-center gap-2 p-1 pr-2 rounded-xl hover:bg-slate-100 transition-colors cursor-pointer whitespace-nowrap"
               >
                 <img
                   src={
@@ -188,12 +183,12 @@ export default function UserLayout() {
                     'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150&auto=format&fit=crop&q=80'
                   }
                   alt={user?.name || 'User'}
-                  className="w-8 h-8 rounded-xl object-cover ring-1 ring-slate-200"
+                  className="w-8 h-8 rounded-xl object-cover ring-1 ring-slate-200 shrink-0"
                 />
-                <span className="hidden xl:block text-xs font-semibold text-slate-800 max-w-[120px] truncate">
+                <span className="hidden xl:block text-xs font-semibold text-slate-800 max-w-[150px] truncate">
                   {user?.name || 'Nasabah'}
                 </span>
-                <ChevronDown className="w-3.5 h-3.5 text-slate-400 hidden xl:block" />
+                <ChevronDown className="w-3.5 h-3.5 text-slate-400 hidden xl:block shrink-0" />
               </button>
 
               {/* User Dropdown Menu */}
@@ -265,7 +260,7 @@ export default function UserLayout() {
               </div>
             </div>
 
-            {navLinks.map((item) => {
+            {mobileNavLinks.map((item) => {
               const Icon = item.icon;
               const isActive = location.pathname === item.to;
               return (
@@ -316,8 +311,8 @@ export default function UserLayout() {
       <footer className="bg-white border-t border-slate-200/80 py-6 text-center text-xs text-slate-500">
         <div className="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <div className="w-6 h-6 rounded-lg bg-emerald-600 text-white flex items-center justify-center">
-              <Leaf className="w-3.5 h-3.5" />
+            <div className="w-6 h-6 rounded-lg overflow-hidden bg-white border border-slate-200 flex items-center justify-center p-0.5">
+              <img src="/logo.png" alt="Logo SampahPay" className="w-full h-full object-contain" />
             </div>
             <span className="font-bold text-slate-800">SampahPay Portal Nasabah</span>
             <span>•</span>
@@ -325,7 +320,7 @@ export default function UserLayout() {
           </div>
 
           <div className="flex items-center gap-4 text-[11px] text-slate-400">
-            <span>Bantuan & Hotline: 0811-4455-667</span>
+            <span>Bantuan & Hotline: 0887-1387-771</span>
             <span>•</span>
             <span>contact@sampahpay.com</span>
           </div>

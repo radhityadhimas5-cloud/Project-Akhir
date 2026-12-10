@@ -5,11 +5,30 @@ const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(() => {
-    const saved = localStorage.getItem('waste_auth_user');
-    return saved ? JSON.parse(saved) : null;
+    try {
+      const saved = localStorage.getItem('waste_auth_user');
+      return saved ? JSON.parse(saved) : null;
+    } catch {
+      return null;
+    }
   });
   const [token, setToken] = useState(() => localStorage.getItem('waste_auth_token'));
   const [loading, setLoading] = useState(true);
+
+  const logout = async () => {
+    try {
+      if (token) {
+        await authAPI.logout();
+      }
+    } catch {
+      // Ignore logout API error
+    } finally {
+      setToken(null);
+      setUser(null);
+      localStorage.removeItem('waste_auth_token');
+      localStorage.removeItem('waste_auth_user');
+    }
+  };
 
   useEffect(() => {
     async function verifyAuth() {
@@ -22,7 +41,10 @@ export function AuthProvider({ children }) {
           }
         } catch {
           // Token invalid or expired
-          logout();
+          setToken(null);
+          setUser(null);
+          localStorage.removeItem('waste_auth_token');
+          localStorage.removeItem('waste_auth_user');
         }
       }
       setLoading(false);
@@ -43,21 +65,6 @@ export function AuthProvider({ children }) {
     throw new Error(res.message || 'Login gagal.');
   };
 
-  const logout = async () => {
-    try {
-      if (token) {
-        await authAPI.logout();
-      }
-    } catch {
-      // Ignore logout API error
-    } finally {
-      setToken(null);
-      setUser(null);
-      localStorage.removeItem('waste_auth_token');
-      localStorage.removeItem('waste_auth_user');
-    }
-  };
-
   const updateUser = (updatedData) => {
     setUser((prev) => {
       const merged = { ...prev, ...updatedData };
@@ -66,10 +73,11 @@ export function AuthProvider({ children }) {
     });
   };
 
-  const isAdmin = user?.role === 'Administrator';
-  const isStaff = user?.role === 'Staff';
-  const isBendahara = user?.role === 'Bendahara';
-  const isRegularUser = user?.role === 'User' || user?.role === 'Customer';
+  const normalizedRole = (user?.role || '').trim().toLowerCase();
+  const isAdmin = normalizedRole === 'administrator' || normalizedRole === 'admin';
+  const isStaff = normalizedRole === 'staff';
+  const isBendahara = normalizedRole === 'bendahara';
+  const isRegularUser = normalizedRole === 'user' || normalizedRole === 'customer';
 
   const value = {
     user,

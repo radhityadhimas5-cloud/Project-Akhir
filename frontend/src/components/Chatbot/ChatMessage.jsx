@@ -13,7 +13,7 @@ function renderFormattedText(text) {
   return lines.map((line, lineIdx) => {
     // Check if line is a bullet item
     const isBullet = line.trim().startsWith('•') || line.trim().startsWith('-');
-    const cleanLine = isBullet ? line.trim().replace(/^[•\-]\s*/, '') : line;
+    const cleanLine = isBullet ? line.trim().replace(/^[•-]\s*/, '') : line;
 
     // Check for code block markup ``` ... ```
     if (line.trim().startsWith('```') || line.trim().endsWith('```')) {

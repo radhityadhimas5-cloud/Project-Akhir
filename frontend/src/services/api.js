@@ -152,4 +152,9 @@ export const wasteScannerAPI = {
   scan: (data) => api.post('/waste/scan', data),
 };
 
+export const reviewAPI = {
+  getAll: () => api.get('/reviews'),
+  create: (data) => api.post('/reviews', data),
+};
+
 export default api;

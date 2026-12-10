@@ -60,7 +60,7 @@ INSERT INTO public.users (id, name, email, password, role, status, phone, avatar
 VALUES
     ('USR-001', 'Radhitya Dhimas Ardyansyah', 'admin@sampahpay.com', 'password123', 'Administrator', 'active', '+62 812-3456-7890', 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80'),
     ('USR-002', 'Imania Ambarwati', 'staff@sampahpay.com', 'password123', 'Staff', 'active', '+62 813-9876-5432', 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150&auto=format&fit=crop&q=80'),
-    ('USR-003', 'Siti Nurhaliza', 'bendahara@sampahpay.com', 'password123', 'Bendahara', 'active', '+62 813-2233-4455', 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=150&auto=format&fit=crop&q=80'),
+    ('USR-003', 'Rebyo Bintara Valensa', 'bendahara@sampahpay.com', 'password123', 'Bendahara', 'active', '+62 813-2233-4455', 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=150&auto=format&fit=crop&q=80'),
     ('USR-004', 'Ahmad Fauzi', 'user@sampahpay.com', 'password123', 'User', 'active', '0812-3456-7890', 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150&auto=format&fit=crop&q=80'),
     ('USR-005', 'Dewi Sartika', 'dewi.sartika@yahoo.com', 'password123', 'User', 'active', '0819-8765-4321', 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150&auto=format&fit=crop&q=80')
 ON CONFLICT (email) DO NOTHING;

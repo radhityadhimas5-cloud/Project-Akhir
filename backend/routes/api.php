@@ -14,6 +14,7 @@ use App\Http\Controllers\UserController;
 use App\Http\Controllers\UserPortalController;
 use App\Http\Controllers\WasteController;
 use App\Http\Controllers\WasteScannerController;
+use App\Http\Controllers\ReviewController;
 use App\Http\Middleware\DevelopmentAuthMiddleware;
 use App\Http\Middleware\RoleMiddleware;
 use Illuminate\Support\Facades\Route;
@@ -57,6 +58,12 @@ Route::prefix('chatbot')->group(function () {
 Route::prefix('waste/scan')->group(function () {
     Route::get('/samples', [WasteScannerController::class, 'getSamples']);
     Route::post('/', [WasteScannerController::class, 'scan']);
+});
+
+// Dynamic Reviews / Ulasan (Public)
+Route::prefix('reviews')->group(function () {
+    Route::get('/', [ReviewController::class, 'index']);
+    Route::post('/', [ReviewController::class, 'store']);
 });
 
 /*

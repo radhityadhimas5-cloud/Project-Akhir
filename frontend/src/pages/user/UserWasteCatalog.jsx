@@ -18,11 +18,15 @@ import {
   Leaf,
   Layers,
   ArrowRight,
+  Camera,
+  XCircle,
+  AlertTriangle,
 } from 'lucide-react';
 import { wasteAPI, categoryAPI, userPortalAPI } from '../../services/api';
 import Loading from '../../components/Loading';
 import Modal from '../../components/Modal';
 import WasteDepositMap, { DEPOSIT_LOCATIONS } from '../../components/WasteDepositMap';
+import WasteScannerModal from '../../components/WasteScannerModal';
 import { formatRupiah } from '../../utils/formatters';
 
 export default function UserWasteCatalog() {
@@ -34,6 +38,8 @@ export default function UserWasteCatalog() {
 
   // Deposit Request Modal State
   const [isDepositModalOpen, setIsDepositModalOpen] = useState(false);
+  const [isScannerOpen, setIsScannerOpen] = useState(false);
+  const [scannedWaste, setScannedWaste] = useState(null);
   const [submitting, setSubmitting] = useState(false);
   const [successMessage, setSuccessMessage] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
@@ -92,6 +98,30 @@ export default function UserWasteCatalog() {
     }));
     setSuccessMessage('');
     setErrorMessage('');
+    setIsDepositModalOpen(true);
+  };
+
+  const handleScanComplete = (result) => {
+    setScannedWaste(result);
+    setSuccessMessage('');
+    setErrorMessage('');
+
+    // Auto-match category from scan result
+    if (result?.category && categories.length > 0) {
+      const catLower = result.category.toLowerCase();
+      const matchedCat = categories.find((c) => {
+        const nameLower = c.name.toLowerCase();
+        return nameLower.includes(catLower) || catLower.includes(nameLower);
+      });
+      if (matchedCat) {
+        setDepositForm((prev) => ({
+          ...prev,
+          category_id: matchedCat.id,
+        }));
+      }
+    }
+
+    // Open deposit modal to complete submission
     setIsDepositModalOpen(true);
   };
 
@@ -157,13 +187,24 @@ export default function UserWasteCatalog() {
           </p>
         </div>
 
-        <button
-          onClick={() => handleOpenDepositModal()}
-          className="px-5 py-3 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-bold rounded-2xl text-xs sm:text-sm shadow-sm shadow-emerald-600/30 transition-all flex items-center gap-2 cursor-pointer whitespace-nowrap self-start sm:self-auto"
-        >
-          <Plus className="w-4 h-4" />
-          <span>Ajukan Setor Sampah</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-auto">
+          <button
+            type="button"
+            onClick={() => setIsScannerOpen(true)}
+            className="px-4 py-3 bg-white border border-emerald-300 hover:bg-emerald-50 active:scale-95 text-emerald-700 font-bold rounded-2xl text-xs sm:text-sm shadow-xs transition-all flex items-center gap-2 cursor-pointer whitespace-nowrap"
+          >
+            <Camera className="w-4 h-4 text-emerald-600" />
+            <span>Scan Kelayakan Sampah</span>
+          </button>
+
+          <button
+            onClick={() => handleOpenDepositModal()}
+            className="px-5 py-3 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-bold rounded-2xl text-xs sm:text-sm shadow-sm shadow-emerald-600/30 transition-all flex items-center gap-2 cursor-pointer whitespace-nowrap"
+          >
+            <Plus className="w-4 h-4" />
+            <span>Ajukan Setor Sampah</span>
+          </button>
+        </div>
       </div>
 
       {/* Filter & Search Bar */}
@@ -295,6 +336,86 @@ export default function UserWasteCatalog() {
               <span>{errorMessage}</span>
             </div>
           )}
+
+          {/* AI Kelayakan Scan Verification Box */}
+          <div
+            className={`p-4 rounded-2xl border transition-all ${
+              scannedWaste
+                ? scannedWaste.verdict === 'LAYAK'
+                  ? 'bg-emerald-50/90 border-emerald-300'
+                  : scannedWaste.verdict === 'PERLU_TINDAKAN'
+                  ? 'bg-amber-50/90 border-amber-300'
+                  : 'bg-rose-50/90 border-rose-300'
+                : 'bg-slate-50 border-slate-200'
+            }`}
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-start gap-3">
+                <div
+                  className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 shadow-xs ${
+                    scannedWaste
+                      ? scannedWaste.verdict === 'LAYAK'
+                        ? 'bg-emerald-600 text-white'
+                        : scannedWaste.verdict === 'PERLU_TINDAKAN'
+                        ? 'bg-amber-500 text-white'
+                        : 'bg-rose-600 text-white'
+                      : 'bg-emerald-100 text-emerald-700'
+                  }`}
+                >
+                  <Camera className="w-5 h-5" />
+                </div>
+                <div>
+                  <div className="flex items-center gap-2">
+                    <h4 className="text-xs font-bold text-slate-900">
+                      {scannedWaste ? scannedWaste.verdict_label : 'Cek Kelayakan Sampah (AI Scanner)'}
+                    </h4>
+                    {scannedWaste && (
+                      <span
+                        className={`px-2 py-0.5 rounded-full text-[10px] font-black uppercase ${
+                          scannedWaste.verdict === 'LAYAK'
+                            ? 'bg-emerald-600 text-white'
+                            : scannedWaste.verdict === 'PERLU_TINDAKAN'
+                            ? 'bg-amber-500 text-white'
+                            : 'bg-rose-600 text-white'
+                        }`}
+                      >
+                        {scannedWaste.verdict}
+                      </span>
+                    )}
+                  </div>
+
+                  {scannedWaste ? (
+                    <div className="mt-1 space-y-1">
+                      <p className="text-[11px] font-semibold text-slate-800">
+                        {scannedWaste.item_name} • Kebersihan: {scannedWaste.cleanliness_score}%
+                      </p>
+                      <p className="text-[11px] text-slate-600">
+                        {scannedWaste.verdict_message}
+                      </p>
+                      {scannedWaste.preparation_tips && scannedWaste.preparation_tips.length > 0 && (
+                        <div className="text-[10px] text-emerald-900 font-medium pt-0.5">
+                          💡 Tips: {scannedWaste.preparation_tips[0]}
+                        </div>
+                      )}
+                    </div>
+                  ) : (
+                    <p className="text-[11px] text-slate-500 mt-0.5">
+                      Pindai sampah Anda dengan kamera untuk memastikan sampah bersih & memenuhi syarat sebelum disetor.
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setIsScannerOpen(true)}
+                className="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white rounded-xl text-xs font-bold transition-all shadow-xs flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
+              >
+                <Camera className="w-3.5 h-3.5" />
+                <span>{scannedWaste ? 'Scan Ulang' : 'Pindai Sampah'}</span>
+              </button>
+            </div>
+          </div>
 
           {/* Service Type Selection */}
           <div>
@@ -475,6 +596,13 @@ export default function UserWasteCatalog() {
           </div>
         </form>
       </Modal>
+
+      {/* Waste Scanner Modal for Pre-Deposit Verification */}
+      <WasteScannerModal
+        isOpen={isScannerOpen}
+        onClose={() => setIsScannerOpen(false)}
+        onScanComplete={handleScanComplete}
+      />
     </div>
   );
 }

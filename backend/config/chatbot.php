@@ -31,10 +31,10 @@ return [
     'tagline' => 'Bank Sampah Digital & Jaringan Daur Ulang Terintegrasi',
     'administrator_name' => 'Radhitya Dhimas Ardyansyah',
     'staff_name' => 'Imania Ambarwati',
-    'hotline' => '0811-4455-667',
+    'hotline' => '0887-1387-771',
     'email' => 'contact@sampahpay.com',
     'support_email' => 'info@sampahpay.com',
-    'office_address' => 'Jl. Pelita Harapan Indah No. 108, Jakarta Selatan 12160',
+    'office_address' => 'Jl. Gebang Lor No. 1, Gebang, Sukolilo, Surabaya, Jawa Timur',
 
     /*
     |--------------------------------------------------------------------------

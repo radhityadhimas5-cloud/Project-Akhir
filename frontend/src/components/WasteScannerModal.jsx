@@ -21,7 +21,13 @@ import {
 } from 'lucide-react';
 import { wasteScannerAPI } from '../services/api';
 
-export default function WasteScannerModal({ isOpen, onClose, onNavigateLocation, onNavigateCalc }) {
+export default function WasteScannerModal({
+  isOpen,
+  onClose,
+  onNavigateLocation,
+  onNavigateCalc,
+  onScanComplete,
+}) {
   const [activeTab, setActiveTab] = useState('camera'); // 'camera' | 'upload' | 'samples'
   const [samples, setSamples] = useState([]);
   const [isLoadingSamples, setIsLoadingSamples] = useState(false);
@@ -43,24 +49,56 @@ export default function WasteScannerModal({ isOpen, onClose, onNavigateLocation,
   const [dragOver, setDragOver] = useState(false);
   const fileInputRef = useRef(null);
 
-  // Fetch Samples on Mount
-  useEffect(() => {
-    if (isOpen) {
-      loadSamples();
-    } else {
-      stopCamera();
-      resetScan();
+  const stopCamera = () => {
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach((track) => track.stop());
+      streamRef.current = null;
     }
-  }, [isOpen]);
+    if (videoRef.current) {
+      videoRef.current.srcObject = null;
+    }
+    setCameraActive(false);
+  };
 
-  // Handle Tab Switch
-  useEffect(() => {
-    if (activeTab === 'camera' && isOpen && !analysisResult) {
-      startCamera();
-    } else {
-      stopCamera();
+  // Camera Management
+  const startCamera = async () => {
+    setCameraError(null);
+    stopCamera();
+
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      setCameraError('Browser Anda belum mendukung akses kamera langsung. Silakan gunakan tab Unggah Foto.');
+      return;
     }
-  }, [activeTab, facingMode, isOpen, analysisResult]);
+
+    try {
+      const constraints = {
+        video: {
+          facingMode: facingMode,
+          width: { ideal: 1280 },
+          height: { ideal: 720 },
+        },
+        audio: false,
+      };
+
+      const stream = await navigator.mediaDevices.getUserMedia(constraints);
+      streamRef.current = stream;
+      if (videoRef.current) {
+        videoRef.current.srcObject = stream;
+        videoRef.current.play();
+      }
+      setCameraActive(true);
+    } catch (err) {
+      console.error('Camera access error:', err);
+      let msg = 'Izin kamera ditolak atau kamera tidak ditemukan.';
+      if (err.name === 'NotAllowedError') {
+        msg = 'Akses kamera ditolak oleh browser. Mohon izinkan kamera atau pilih opsi Unggah Foto.';
+      } else if (err.name === 'NotFoundError') {
+        msg = 'Perangkat kamera tidak terdeteksi. Silakan gunakan tab Unggah Foto atau Uji Sampel.';
+      }
+      setCameraError(msg);
+      setCameraActive(false);
+    }
+  };
 
   const loadSamples = async () => {
     try {
@@ -107,56 +145,35 @@ export default function WasteScannerModal({ isOpen, onClose, onNavigateLocation,
     }
   };
 
-  // Camera Management
-  const startCamera = async () => {
-    setCameraError(null);
-    stopCamera();
-
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      setCameraError('Browser Anda belum mendukung akses kamera langsung. Silakan gunakan tab Unggah Foto.');
-      return;
-    }
-
-    try {
-      const constraints = {
-        video: {
-          facingMode: facingMode,
-          width: { ideal: 1280 },
-          height: { ideal: 720 },
-        },
-        audio: false,
-      };
-
-      const stream = await navigator.mediaDevices.getUserMedia(constraints);
-      streamRef.current = stream;
-      if (videoRef.current) {
-        videoRef.current.srcObject = stream;
-        videoRef.current.play();
-      }
-      setCameraActive(true);
-    } catch (err) {
-      console.error('Camera access error:', err);
-      let msg = 'Izin kamera ditolak atau kamera tidak ditemukan.';
-      if (err.name === 'NotAllowedError') {
-        msg = 'Akses kamera ditolak oleh browser. Mohon izinkan kamera atau pilih opsi Unggah Foto.';
-      } else if (err.name === 'NotFoundError') {
-        msg = 'Perangkat kamera tidak terdeteksi. Silakan gunakan tab Unggah Foto atau Uji Sampel.';
-      }
-      setCameraError(msg);
-      setCameraActive(false);
+  // Reset to Scan View
+  const resetScan = (restartCamera = true) => {
+    setAnalysisResult(null);
+    setAnalysisError(null);
+    setUploadedImage(null);
+    setUploadedBase64(null);
+    if (restartCamera && activeTab === 'camera') {
+      startCamera();
     }
   };
 
-  const stopCamera = () => {
-    if (streamRef.current) {
-      streamRef.current.getTracks().forEach((track) => track.stop());
-      streamRef.current = null;
+  // Fetch Samples on Mount
+  useEffect(() => {
+    if (isOpen) {
+      loadSamples();
+    } else {
+      stopCamera();
+      resetScan(false);
     }
-    if (videoRef.current) {
-      videoRef.current.srcObject = null;
+  }, [isOpen]);
+
+  // Handle Tab Switch
+  useEffect(() => {
+    if (activeTab === 'camera' && isOpen && !analysisResult) {
+      startCamera();
+    } else {
+      stopCamera();
     }
-    setCameraActive(false);
-  };
+  }, [activeTab, facingMode, isOpen, analysisResult]);
 
   const toggleCameraFacing = () => {
     setFacingMode((prev) => (prev === 'environment' ? 'user' : 'environment'));
@@ -259,17 +276,6 @@ export default function WasteScannerModal({ isOpen, onClose, onNavigateLocation,
       setAnalysisError(err.message || 'Terjadi kesalahan saat memproses gambar. Silakan coba lagi.');
     } finally {
       setIsAnalyzing(false);
-    }
-  };
-
-  // Reset to Scan View
-  const resetScan = () => {
-    setAnalysisResult(null);
-    setAnalysisError(null);
-    setUploadedImage(null);
-    setUploadedBase64(null);
-    if (activeTab === 'camera') {
-      startCamera();
     }
   };
 
@@ -489,7 +495,20 @@ export default function WasteScannerModal({ isOpen, onClose, onNavigateLocation,
                   <span>Pindai Sampah Lain</span>
                 </button>
 
-                <div className="w-full sm:w-auto flex items-center gap-2">
+                <div className="w-full sm:w-auto flex flex-wrap items-center gap-2">
+                  {onScanComplete && (
+                    <button
+                      onClick={() => {
+                        onScanComplete(analysisResult);
+                        onClose();
+                      }}
+                      className="flex-1 sm:flex-none px-6 py-2.5 bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-bold text-xs uppercase tracking-wider rounded-xl shadow-md transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+                    >
+                      <CheckCircle2 className="w-4 h-4 text-emerald-200" />
+                      <span>Gunakan untuk Setor Sampah</span>
+                    </button>
+                  )}
+
                   {onNavigateCalc && (
                     <button
                       onClick={() => {
@@ -509,7 +528,7 @@ export default function WasteScannerModal({ isOpen, onClose, onNavigateLocation,
                         onClose();
                         onNavigateLocation();
                       }}
-                      className="flex-1 sm:flex-none px-6 py-2.5 bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-bold text-xs uppercase tracking-wider rounded-xl shadow-md transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+                      className="flex-1 sm:flex-none px-6 py-2.5 bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-bold text-xs uppercase tracking-wider rounded-xl shadow-md transition-all flex items-center justify-center gap-1.5 cursor-pointer"
                     >
                       <span>Cari Titik Setor</span>
                       <ArrowRight className="w-3.5 h-3.5" />

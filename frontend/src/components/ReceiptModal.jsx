@@ -44,8 +44,8 @@ export default function ReceiptModal({ isOpen, onClose, transaction }) {
           {/* Header */}
           <div className="text-center pb-5 border-b-2 border-dashed border-slate-300">
             <div className="flex items-center justify-center gap-2 mb-1">
-              <div className="w-6 h-6 rounded-full bg-emerald-600 text-white flex items-center justify-center font-bold text-xs">
-                <Leaf className="w-3.5 h-3.5" />
+              <div className="w-7 h-7 rounded-full overflow-hidden bg-white border border-slate-200 flex items-center justify-center p-0.5">
+                <img src="/logo.png" alt="Logo SampahPay" className="w-full h-full object-contain" />
               </div>
               <h2 className="text-lg font-bold font-sans tracking-tight text-slate-900">
                 SAMPAHPAY RECYCLING NETWORK
@@ -55,7 +55,7 @@ export default function ReceiptModal({ isOpen, onClose, transaction }) {
               Sistem Administrasi Bank Sampah & Jaringan Daur Ulang Modern
             </p>
             <p className="text-slate-500 font-sans text-xs">
-              Jl. Pelita Harapan Indah No. 108, Jakarta Selatan • Hotline: 0811-4455-667
+              Jl. Gebang Lor No. 1, Gebang, Sukolilo, Surabaya, Jawa Timur • Hotline: 0887-1387-771
             </p>
             <div
               className={`mt-3 inline-block px-3 py-1 rounded-full font-sans font-bold text-xs uppercase tracking-wider ${

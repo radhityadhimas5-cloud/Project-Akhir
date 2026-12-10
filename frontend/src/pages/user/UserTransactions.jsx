@@ -30,10 +30,6 @@ export default function UserTransactions() {
   const [detailModalOpen, setDetailModalOpen] = useState(false);
   const [receiptModalOpen, setReceiptModalOpen] = useState(false);
 
-  useEffect(() => {
-    fetchTransactions();
-  }, []);
-
   const fetchTransactions = async () => {
     setLoading(true);
     try {
@@ -47,6 +43,10 @@ export default function UserTransactions() {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    fetchTransactions();
+  }, []);
 
   // Filter transactions by search and status
   const filteredTransactions = useMemo(() => {

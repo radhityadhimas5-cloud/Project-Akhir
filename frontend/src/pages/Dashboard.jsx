@@ -75,19 +75,15 @@ export default function Dashboard() {
   const fetchAllData = async () => {
     setLoading(true);
     try {
-      const promises = [dashboardAPI.getDashboard(period)];
+      const [overviewRes, staffRes, treasurerRes] = await Promise.all([
+        dashboardAPI.getDashboard(period),
+        isStaff || isAdmin ? staffAPI.getDashboard().catch(() => null) : Promise.resolve(null),
+        isBendahara || isAdmin ? treasurerAPI.getDashboard().catch(() => null) : Promise.resolve(null),
+      ]);
 
-      if (isStaff || isAdmin) {
-        promises.push(staffAPI.getDashboard().catch(() => null));
-      }
-      if (isBendahara || isAdmin) {
-        promises.push(treasurerAPI.getDashboard().catch(() => null));
-      }
-
-      const results = await Promise.all(promises);
-      if (results[0]?.success) setData(results[0].data);
-      if (results[1]?.success) setStaffData(results[1].data);
-      if (results[2]?.success) setTreasurerData(results[2].data);
+      if (overviewRes?.success) setData(overviewRes.data);
+      if (staffRes?.success) setStaffData(staffRes.data);
+      if (treasurerRes?.success) setTreasurerData(treasurerRes.data);
     } catch (err) {
       console.error('Failed to load dashboard:', err);
     } finally {
@@ -97,7 +93,7 @@ export default function Dashboard() {
 
   useEffect(() => {
     fetchAllData();
-  }, [period]);
+  }, [period, isAdmin, isStaff, isBendahara]);
 
   if (loading && !data && !staffData && !treasurerData) {
     return <Loading message="Memuat analitik dan statistik dashboard..." />;

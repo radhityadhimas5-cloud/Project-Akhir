@@ -247,7 +247,7 @@ class TreasurerController extends Controller
     public function createSale(Request $request): JsonResponse
     {
         $user = $request->attributes->get('auth_user');
-        $creatorName = $user['name'] ?? 'Siti Nurhaliza (Bendahara)';
+        $creatorName = $user['name'] ?? 'Rebyo Bintara Valensa (Bendahara)';
 
         $pengepulId = $request->input('pengepul_id');
         $wasteId = $request->input('waste_id');
@@ -362,7 +362,7 @@ class TreasurerController extends Controller
     public function createExpense(Request $request): JsonResponse
     {
         $user = $request->attributes->get('auth_user');
-        $creatorName = $user['name'] ?? 'Siti Nurhaliza (Bendahara)';
+        $creatorName = $user['name'] ?? 'Rebyo Bintara Valensa (Bendahara)';
 
         $category = $request->input('category', 'Lainnya');
         $amount = intval($request->input('amount', 0));
@@ -524,7 +524,7 @@ class TreasurerController extends Controller
     public function processWithdrawal(Request $request, string $id): JsonResponse
     {
         $user = $request->attributes->get('auth_user');
-        $processorName = $user['name'] ?? 'Siti Nurhaliza (Bendahara)';
+        $processorName = $user['name'] ?? 'Rebyo Bintara Valensa (Bendahara)';
 
         $action = $request->input('action');
         if (empty($action)) {
