@@ -240,7 +240,7 @@ export default function Home() {
                 Sampah<span className="text-emerald-600">Pay</span>
               </span>
               <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest block mt-0.5">
-                Recycling & Waste System
+                Sistem Bank Sampah Digital
               </span>
             </div>
           </Link>
