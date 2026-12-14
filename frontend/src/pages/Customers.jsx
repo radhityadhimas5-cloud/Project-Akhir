@@ -1,16 +1,11 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import {
-  Users2,
   Plus,
   Edit2,
-  Trash,
-  Search,
   Eye,
   RefreshCw,
   Phone,
   MapPin,
-  Mail,
-  Calendar,
   AlertCircle,
   Loader2,
   Building2,
@@ -21,7 +16,6 @@ import { useNavigate } from 'react-router-dom';
 import { customerAPI } from '../services/api';
 import DataTable from '../components/DataTable';
 import Modal from '../components/Modal';
-import ConfirmDialog from '../components/ConfirmDialog';
 import Loading from '../components/Loading';
 import { useAuth } from '../contexts/AuthContext';
 import { formatRupiah, formatWeight, formatDate } from '../utils/formatters';
@@ -33,7 +27,6 @@ export default function Customers() {
 
   // Modals
   const [isFormModalOpen, setIsFormModalOpen] = useState(false);
-  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [selectedCustomer, setSelectedCustomer] = useState(null);
   const [submitting, setSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
@@ -66,7 +59,24 @@ export default function Customers() {
   };
 
   useEffect(() => {
-    loadCustomers();
+    let active = true;
+    customerAPI
+      .getAll({ type: typeFilter })
+      .then((res) => {
+        if (active && res.success) {
+          setCustomers(res.data || []);
+        }
+      })
+      .catch((err) => {
+        console.error('Error fetching customers:', err);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
   }, [typeFilter]);
 
   const handleOpenCreateModal = () => {
@@ -99,11 +109,6 @@ export default function Customers() {
     setIsFormModalOpen(true);
   };
 
-  const handleOpenDeleteModal = (cust) => {
-    setSelectedCustomer(cust);
-    setIsDeleteModalOpen(true);
-  };
-
   const handleFormSubmit = async (e) => {
     e.preventDefault();
     setErrorMessage('');
@@ -132,25 +137,6 @@ export default function Customers() {
       loadCustomers();
     } catch (err) {
       setErrorMessage(err.message || 'Gagal menyimpan data nasabah.');
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
-  const handleDeleteConfirm = async () => {
-    if (!selectedCustomer) return;
-    setSubmitting(true);
-    try {
-      const res = await customerAPI.delete(selectedCustomer.id);
-      if (res.success) {
-        setIsDeleteModalOpen(false);
-        setSelectedCustomer(null);
-        loadCustomers();
-      } else {
-        alert(res.message);
-      }
-    } catch (err) {
-      alert(err.message || 'Gagal menghapus data nasabah.');
     } finally {
       setSubmitting(false);
     }
@@ -246,20 +232,13 @@ export default function Customers() {
           >
             <Eye className="w-4 h-4" />
           </button>
-          <button
-            onClick={() => handleOpenEditModal(row)}
-            title="Edit Nasabah"
-            className="p-1.5 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition-colors"
-          >
-            <Edit2 className="w-4 h-4" />
-          </button>
-          {isAdmin && (
+          {!isAdmin && (
             <button
-              onClick={() => handleOpenDeleteModal(row)}
-              title="Hapus Nasabah"
-              className="p-1.5 rounded-lg text-slate-500 hover:text-rose-700 hover:bg-rose-50 transition-colors"
+              onClick={() => handleOpenEditModal(row)}
+              title="Edit Nasabah"
+              className="p-1.5 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition-colors"
             >
-              <Trash className="w-4 h-4" />
+              <Edit2 className="w-4 h-4" />
             </button>
           )}
         </div>
@@ -272,9 +251,20 @@ export default function Customers() {
       {/* Top Banner */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs">
         <div>
-          <h2 className="text-xl font-bold text-slate-900 tracking-tight">Manajemen Nasabah & Mitra</h2>
+          <div className="flex items-center gap-2">
+            <h2 className="text-xl font-bold text-slate-900 tracking-tight">
+              {isAdmin ? 'Monitoring Nasabah & Mitra' : 'Manajemen Nasabah & Mitra'}
+            </h2>
+            {isAdmin && (
+              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-purple-50 text-purple-700 border border-purple-200">
+                Mode Monitoring (Read-Only)
+              </span>
+            )}
+          </div>
           <p className="text-xs text-slate-500 mt-1">
-            Database nasabah perorangan, unit bank sampah binaan, restoran, dan mitra korporat.
+            {isAdmin
+              ? 'Pemantauan read-only akun dan riwayat aktivitas nasabah perorangan maupun mitra.'
+              : 'Database nasabah perorangan, unit bank sampah binaan, restoran, dan mitra korporat.'}
           </p>
         </div>
 
@@ -287,13 +277,15 @@ export default function Customers() {
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin text-emerald-600' : ''}`} />
           </button>
 
-          <button
-            onClick={handleOpenCreateModal}
-            className="flex items-center gap-1.5 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs sm:text-sm font-semibold shadow-sm transition-all shadow-emerald-600/20 active:scale-95"
-          >
-            <Plus className="w-4 h-4" />
-            <span>Daftarkan Nasabah Baru</span>
-          </button>
+          {!isAdmin && (
+            <button
+              onClick={handleOpenCreateModal}
+              className="flex items-center gap-1.5 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs sm:text-sm font-semibold shadow-sm transition-all shadow-emerald-600/20 active:scale-95"
+            >
+              <Plus className="w-4 h-4" />
+              <span>Daftarkan Nasabah Baru</span>
+            </button>
+          )}
         </div>
       </div>
 
@@ -463,17 +455,6 @@ export default function Customers() {
           </div>
         </form>
       </Modal>
-
-      {/* Delete Confirmation Dialog */}
-      <ConfirmDialog
-        isOpen={isDeleteModalOpen}
-        onClose={() => setIsDeleteModalOpen(false)}
-        onConfirm={handleDeleteConfirm}
-        isLoading={submitting}
-        title="Hapus Data Nasabah"
-        message={`Apakah Anda yakin ingin menghapus data nasabah "${selectedCustomer?.name}"?`}
-        confirmText="Hapus Nasabah"
-      />
     </div>
   );
 }

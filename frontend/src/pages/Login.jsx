@@ -8,10 +8,8 @@ import {
   AlertCircle,
   Loader2,
   ArrowRight,
-  ShieldCheck,
   ArrowLeft,
   CheckCircle2,
-  Users2,
   Phone,
   HelpCircle,
   X,
@@ -25,15 +23,10 @@ import { authAPI } from '../services/api';
 export default function Login() {
   const location = useLocation();
   const searchParams = new URLSearchParams(location.search);
-  const initialPortal =
-    searchParams.get('portal') === 'admin' || searchParams.get('role') === 'admin'
-      ? 'admin'
-      : 'user';
   const initialMode =
     searchParams.get('mode') === 'register' ? 'register' : 'login';
 
   const [authMode, setAuthMode] = useState(initialMode); // 'login' | 'register'
-  const [activePortal, setActivePortal] = useState(initialPortal); // 'user' | 'admin'
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -59,20 +52,13 @@ export default function Login() {
 
   const { login } = useAuth();
   const navigate = useNavigate();
-  const from =
-    location.state?.from?.pathname ||
-    (activePortal === 'user' ? '/user/dashboard' : '/dashboard');
+  const from = location.state?.from?.pathname || '';
 
   const handleSwitchMode = (mode) => {
     setAuthMode(mode);
     setError('');
     setRegError('');
     setRegSuccess(false);
-  };
-
-  const handleSwitchPortal = (portal) => {
-    setActivePortal(portal);
-    setError('');
   };
 
   const handleLoginSubmit = async (e) => {
@@ -136,7 +122,6 @@ export default function Login() {
       setTimeout(() => {
         setRegSuccess(false);
         setAuthMode('login');
-        setActivePortal('user');
         setEmail(regForm.email.trim());
         setPassword(regForm.password);
         setRegForm({
@@ -200,33 +185,6 @@ export default function Login() {
           {authMode === 'login' ? (
             /* ================= LOGIN FORM ================= */
             <div className="space-y-5">
-              {/* Role Selector */}
-              <div className="grid grid-cols-2 gap-2">
-                <button
-                  type="button"
-                  onClick={() => handleSwitchPortal('user')}
-                  className={`py-2 px-3 rounded-xl text-xs font-semibold border transition-all flex items-center justify-center gap-1.5 cursor-pointer ${activePortal === 'user'
-                    ? 'bg-emerald-50 border-emerald-500 text-emerald-800'
-                    : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
-                    }`}
-                >
-                  <Users2 className="w-3.5 h-3.5" />
-                  <span>Nasabah / Warga</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => handleSwitchPortal('admin')}
-                  className={`py-2 px-3 rounded-xl text-xs font-semibold border transition-all flex items-center justify-center gap-1.5 cursor-pointer ${activePortal === 'admin'
-                    ? 'bg-slate-900 border-slate-900 text-white'
-                    : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
-                    }`}
-                >
-                  <ShieldCheck className="w-3.5 h-3.5" />
-                  <span>Petugas & Admin</span>
-                </button>
-              </div>
-
               {error && (
                 <div className="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 flex items-start gap-2.5 text-rose-700 text-xs">
                   <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-rose-600" />
@@ -245,11 +203,7 @@ export default function Login() {
                       type="email"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      placeholder={
-                        activePortal === 'user'
-                          ? 'user@sampahpay.com'
-                          : 'admin@sampahpay.com'
-                      }
+                      placeholder="nama@sampahpay.com"
                       required
                       className="w-full pl-10 pr-4 py-2.5 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all text-slate-900 font-medium"
                     />
@@ -310,10 +264,7 @@ export default function Login() {
                 <button
                   type="submit"
                   disabled={loading}
-                  className={`w-full py-3 px-4 rounded-xl font-bold text-xs sm:text-sm shadow-md transition-all flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer active:scale-95 text-white ${activePortal === 'user'
-                    ? 'bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 shadow-emerald-600/25'
-                    : 'bg-gradient-to-r from-slate-900 to-slate-800 hover:from-black hover:to-slate-900 shadow-slate-900/20'
-                    }`}
+                  className="w-full py-3 px-4 rounded-xl font-bold text-xs sm:text-sm shadow-md transition-all flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer active:scale-95 text-white bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 shadow-emerald-600/25"
                 >
                   {loading ? (
                     <>
@@ -322,11 +273,7 @@ export default function Login() {
                     </>
                   ) : (
                     <>
-                      <span>
-                        {activePortal === 'user'
-                          ? 'Masuk sebagai Nasabah'
-                          : 'Masuk sebagai Petugas / Admin'}
-                      </span>
+                      <span>Masuk</span>
                       <ArrowRight className="w-4 h-4" />
                     </>
                   )}

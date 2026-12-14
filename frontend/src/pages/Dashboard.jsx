@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import {
   Trash2,
   FolderTree,
@@ -10,21 +10,17 @@ import {
   ArrowUpRight,
   TrendingUp,
   Receipt,
-  Printer,
-  Plus,
   RefreshCw,
-  Eye,
   Truck,
   Boxes,
-  Building2,
   Wallet,
   PiggyBank,
-  CheckCircle2,
   Clock3,
   Scale,
-  Sparkles,
+  UserCog,
+  ShieldCheck,
 } from 'lucide-react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import {
   Chart as ChartJS,
   CategoryScale,
@@ -39,12 +35,12 @@ import {
   Filler,
 } from 'chart.js';
 import { Line, Bar, Doughnut } from 'react-chartjs-2';
-import { dashboardAPI, staffAPI, treasurerAPI } from '../services/api';
+import { dashboardAPI, staffAPI, treasurerAPI, userAPI } from '../services/api';
 import { useAuth } from '../contexts/AuthContext';
 import StatCard from '../components/StatCard';
 import Loading from '../components/Loading';
 import ReceiptModal from '../components/ReceiptModal';
-import { formatRupiah, formatWeight, formatDateTime, formatDate } from '../utils/formatters';
+import { formatRupiah, formatWeight } from '../utils/formatters';
 
 // Register ChartJS modules
 ChartJS.register(
@@ -62,28 +58,35 @@ ChartJS.register(
 
 export default function Dashboard() {
   const { user, isAdmin, isStaff, isBendahara } = useAuth();
-  const navigate = useNavigate();
 
   const [loading, setLoading] = useState(true);
-  const [period, setPeriod] = useState('monthly');
+  const [period] = useState('monthly');
   const [data, setData] = useState(null);
   const [staffData, setStaffData] = useState(null);
   const [treasurerData, setTreasurerData] = useState(null);
+  const [monitoringUsers, setMonitoringUsers] = useState([]);
   const [adminViewMode, setAdminViewMode] = useState('overview'); // 'overview' | 'staff' | 'treasurer'
   const [selectedTrxForReceipt, setSelectedTrxForReceipt] = useState(null);
+
+  const loadDashboardRequests = async () => {
+    const [overviewRes, staffRes, treasurerRes, usersRes] = await Promise.all([
+      dashboardAPI.getDashboard(period),
+      isStaff || isAdmin ? staffAPI.getDashboard().catch(() => null) : Promise.resolve(null),
+      isBendahara || isAdmin ? treasurerAPI.getDashboard().catch(() => null) : Promise.resolve(null),
+      isAdmin ? userAPI.getAll().catch(() => null) : Promise.resolve(null),
+    ]);
+
+    return { overviewRes, staffRes, treasurerRes, usersRes };
+  };
 
   const fetchAllData = async () => {
     setLoading(true);
     try {
-      const [overviewRes, staffRes, treasurerRes] = await Promise.all([
-        dashboardAPI.getDashboard(period),
-        isStaff || isAdmin ? staffAPI.getDashboard().catch(() => null) : Promise.resolve(null),
-        isBendahara || isAdmin ? treasurerAPI.getDashboard().catch(() => null) : Promise.resolve(null),
-      ]);
-
+      const { overviewRes, staffRes, treasurerRes, usersRes } = await loadDashboardRequests();
       if (overviewRes?.success) setData(overviewRes.data);
       if (staffRes?.success) setStaffData(staffRes.data);
       if (treasurerRes?.success) setTreasurerData(treasurerRes.data);
+      if (usersRes?.success) setMonitoringUsers(usersRes.data || []);
     } catch (err) {
       console.error('Failed to load dashboard:', err);
     } finally {
@@ -92,7 +95,30 @@ export default function Dashboard() {
   };
 
   useEffect(() => {
-    fetchAllData();
+    let active = true;
+    Promise.all([
+      dashboardAPI.getDashboard(period),
+      isStaff || isAdmin ? staffAPI.getDashboard().catch(() => null) : Promise.resolve(null),
+      isBendahara || isAdmin ? treasurerAPI.getDashboard().catch(() => null) : Promise.resolve(null),
+      isAdmin ? userAPI.getAll().catch(() => null) : Promise.resolve(null),
+    ])
+      .then(([overviewRes, staffRes, treasurerRes, usersRes]) => {
+        if (!active) return;
+        if (overviewRes?.success) setData(overviewRes.data);
+        if (staffRes?.success) setStaffData(staffRes.data);
+        if (treasurerRes?.success) setTreasurerData(treasurerRes.data);
+        if (usersRes?.success) setMonitoringUsers(usersRes.data || []);
+      })
+      .catch((err) => {
+        console.error('Failed to load dashboard:', err);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
   }, [period, isAdmin, isStaff, isBendahara]);
 
   if (loading && !data && !staffData && !treasurerData) {
@@ -105,9 +131,17 @@ export default function Dashboard() {
 
   const metrics = data?.metrics || {};
   const charts = data?.charts || {};
-  const recentTransactions = data?.recent_transactions || [];
-  const topCustomers = data?.top_customers || [];
-  const activities = data?.activities || [];
+
+  const accountCounts = monitoringUsers.reduce(
+    (acc, u) => {
+      const r = (u.role || '').trim().toLowerCase();
+      if (r === 'user' || r === 'customer') acc.nasabah += 1;
+      else if (r === 'staff') acc.staff += 1;
+      else if (r === 'bendahara') acc.bendahara += 1;
+      return acc;
+    },
+    { nasabah: 0, staff: 0, bendahara: 0 }
+  );
 
   // Line Chart: Collection Trends
   const trendLineData = {
@@ -166,20 +200,29 @@ export default function Dashboard() {
       {/* Top Banner & Filter Controls */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs">
         <div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-wrap">
             <h2 className="text-xl font-bold text-slate-900 tracking-tight">
               {isViewingTreasurer
                 ? 'Dashboard Keuangan & Penjualan Sampah'
                 : isViewingStaff
                 ? 'Dashboard Operasional Petugas Kasir'
+                : isAdmin
+                ? 'Dashboard Monitoring Akun & Aktivitas'
                 : 'Ringkasan Pengelolaan & Daur Ulang'}
             </h2>
             <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
               {user?.role || 'Pengguna'}
             </span>
+            {isAdmin && (
+              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-purple-50 text-purple-700 border border-purple-200">
+                Mode Monitoring (Read-Only)
+              </span>
+            )}
           </div>
           <p className="text-xs text-slate-500 mt-1">
-            Data operasional dan finansial bank sampah SampahPay terintegrasi secara realtime.
+            {isAdmin
+              ? 'Pemantauan read-only status akun dan ringkasan aktivitas Nasabah, Staff, serta Bendahara.'
+              : 'Data operasional dan finansial bank sampah SampahPay terintegrasi secara realtime.'}
           </p>
         </div>
 
@@ -308,68 +351,123 @@ export default function Dashboard() {
               </div>
             </div>
 
-            {/* Quick Actions for Treasurer (5 cols) */}
-            <div className="lg:col-span-5 grid grid-cols-2 gap-3.5">
-              <Link
-                to="/waste-sales"
-                className="p-5 rounded-3xl bg-white border border-slate-200/90 shadow-xs hover:border-emerald-300 hover:shadow-md transition-all flex flex-col justify-between group"
-              >
-                <div className="w-10 h-10 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-3 group-hover:bg-emerald-600 group-hover:text-white transition-colors">
-                  <TrendingUp className="w-5 h-5" />
+            {/* Quick Actions for Treasurer / Read-Only Monitoring Cards for Admin (5 cols) */}
+            {isAdmin ? (
+              <div className="lg:col-span-5 grid grid-cols-2 gap-3.5">
+                <div className="p-5 rounded-3xl bg-white border border-slate-200/90 shadow-xs flex flex-col justify-between">
+                  <div className="w-10 h-10 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-3">
+                    <TrendingUp className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h4 className="text-xs font-bold text-slate-900">Penjualan Pengepul</h4>
+                    <p className="text-[11px] text-slate-500 mt-0.5">
+                      Dikelola oleh akun Bendahara (read-only)
+                    </p>
+                  </div>
                 </div>
-                <div>
-                  <h4 className="text-xs font-bold text-slate-900 group-hover:text-emerald-700">
-                    Jual Sampah ke Pengepul
-                  </h4>
-                  <p className="text-[11px] text-slate-400 mt-0.5">Catat penjualan & potong stok</p>
-                </div>
-              </Link>
 
-              <Link
-                to="/warehouse-stock"
-                className="p-5 rounded-3xl bg-white border border-slate-200/90 shadow-xs hover:border-emerald-300 hover:shadow-md transition-all flex flex-col justify-between group"
-              >
-                <div className="w-10 h-10 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center mb-3 group-hover:bg-amber-600 group-hover:text-white transition-colors">
-                  <Boxes className="w-5 h-5" />
+                <div className="p-5 rounded-3xl bg-white border border-slate-200/90 shadow-xs flex flex-col justify-between">
+                  <div className="w-10 h-10 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center mb-3">
+                    <Boxes className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h4 className="text-xs font-bold text-slate-900">Stok Gudang</h4>
+                    <p className="text-[11px] text-slate-500 mt-0.5">
+                      {formatWeight(treasurerData?.summary?.total_stock_kg || 0)} siap jual
+                    </p>
+                  </div>
                 </div>
-                <div>
-                  <h4 className="text-xs font-bold text-slate-900 group-hover:text-amber-700">
-                    Cek Stok Gudang
-                  </h4>
-                  <p className="text-[11px] text-slate-400 mt-0.5">Pantau kg siap jual</p>
-                </div>
-              </Link>
 
-              <Link
-                to="/expenses"
-                className="p-5 rounded-3xl bg-white border border-slate-200/90 shadow-xs hover:border-emerald-300 hover:shadow-md transition-all flex flex-col justify-between group"
-              >
-                <div className="w-10 h-10 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mb-3 group-hover:bg-rose-600 group-hover:text-white transition-colors">
-                  <Wallet className="w-5 h-5" />
+                <div className="p-5 rounded-3xl bg-white border border-slate-200/90 shadow-xs flex flex-col justify-between">
+                  <div className="w-10 h-10 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mb-3">
+                    <Wallet className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h4 className="text-xs font-bold text-slate-900">Biaya Operasional</h4>
+                    <p className="text-[11px] text-slate-500 mt-0.5">
+                      {formatRupiah(treasurerData?.summary?.total_operational_expenses || 0)} tercatat
+                    </p>
+                  </div>
                 </div>
-                <div>
-                  <h4 className="text-xs font-bold text-slate-900 group-hover:text-rose-700">
-                    Biaya Operasional
-                  </h4>
-                  <p className="text-[11px] text-slate-400 mt-0.5">Catat BBM & upah sortir</p>
-                </div>
-              </Link>
 
-              <Link
-                to="/treasury/profit-and-withdrawals"
-                className="p-5 rounded-3xl bg-white border border-slate-200/90 shadow-xs hover:border-emerald-300 hover:shadow-md transition-all flex flex-col justify-between group"
-              >
-                <div className="w-10 h-10 rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center mb-3 group-hover:bg-purple-600 group-hover:text-white transition-colors">
-                  <PiggyBank className="w-5 h-5" />
-                </div>
-                <div>
-                  <h4 className="text-xs font-bold text-slate-900 group-hover:text-purple-700">
-                    Bagi Hasil & Penarikan
-                  </h4>
-                  <p className="text-[11px] text-slate-400 mt-0.5">Cairkan saldo & SHU</p>
-                </div>
-              </Link>
-            </div>
+                <Link
+                  to="/users?role=Bendahara"
+                  className="p-5 rounded-3xl bg-white border border-slate-200/90 shadow-xs hover:border-purple-300 hover:shadow-md transition-all flex flex-col justify-between group"
+                >
+                  <div className="w-10 h-10 rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center mb-3 group-hover:bg-purple-600 group-hover:text-white transition-colors">
+                    <ShieldCheck className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h4 className="text-xs font-bold text-slate-900 group-hover:text-purple-700">
+                      Monitoring Akun Bendahara
+                    </h4>
+                    <p className="text-[11px] text-slate-400 mt-0.5">Lihat detail akun bendahara</p>
+                  </div>
+                </Link>
+              </div>
+            ) : (
+              <div className="lg:col-span-5 grid grid-cols-2 gap-3.5">
+                <Link
+                  to="/waste-sales"
+                  className="p-5 rounded-3xl bg-white border border-slate-200/90 shadow-xs hover:border-emerald-300 hover:shadow-md transition-all flex flex-col justify-between group"
+                >
+                  <div className="w-10 h-10 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-3 group-hover:bg-emerald-600 group-hover:text-white transition-colors">
+                    <TrendingUp className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h4 className="text-xs font-bold text-slate-900 group-hover:text-emerald-700">
+                      Jual Sampah ke Pengepul
+                    </h4>
+                    <p className="text-[11px] text-slate-400 mt-0.5">Catat penjualan & potong stok</p>
+                  </div>
+                </Link>
+
+                <Link
+                  to="/warehouse-stock"
+                  className="p-5 rounded-3xl bg-white border border-slate-200/90 shadow-xs hover:border-emerald-300 hover:shadow-md transition-all flex flex-col justify-between group"
+                >
+                  <div className="w-10 h-10 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center mb-3 group-hover:bg-amber-600 group-hover:text-white transition-colors">
+                    <Boxes className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h4 className="text-xs font-bold text-slate-900 group-hover:text-amber-700">
+                      Cek Stok Gudang
+                    </h4>
+                    <p className="text-[11px] text-slate-400 mt-0.5">Pantau kg siap jual</p>
+                  </div>
+                </Link>
+
+                <Link
+                  to="/expenses"
+                  className="p-5 rounded-3xl bg-white border border-slate-200/90 shadow-xs hover:border-emerald-300 hover:shadow-md transition-all flex flex-col justify-between group"
+                >
+                  <div className="w-10 h-10 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mb-3 group-hover:bg-rose-600 group-hover:text-white transition-colors">
+                    <Wallet className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h4 className="text-xs font-bold text-slate-900 group-hover:text-rose-700">
+                      Biaya Operasional
+                    </h4>
+                    <p className="text-[11px] text-slate-400 mt-0.5">Catat BBM & upah sortir</p>
+                  </div>
+                </Link>
+
+                <Link
+                  to="/treasury/profit-and-withdrawals"
+                  className="p-5 rounded-3xl bg-white border border-slate-200/90 shadow-xs hover:border-emerald-300 hover:shadow-md transition-all flex flex-col justify-between group"
+                >
+                  <div className="w-10 h-10 rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center mb-3 group-hover:bg-purple-600 group-hover:text-white transition-colors">
+                    <PiggyBank className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h4 className="text-xs font-bold text-slate-900 group-hover:text-purple-700">
+                      Bagi Hasil & Penarikan
+                    </h4>
+                    <p className="text-[11px] text-slate-400 mt-0.5">Cairkan saldo & SHU</p>
+                  </div>
+                </Link>
+              </div>
+            )}
           </div>
         </div>
       )}
@@ -420,16 +518,34 @@ export default function Dashboard() {
           <div className="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/80 shadow-xs space-y-4">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="text-base font-bold text-slate-900">Pengajuan Setoran Terbaru yang Perlu Ditindaklanjuti</h3>
-                <p className="text-xs text-slate-500">Konfirmasi jadwal dan catat hasil timbangan aktual nasabah</p>
+                <h3 className="text-base font-bold text-slate-900">
+                  {isAdmin
+                    ? 'Monitoring Pengajuan Setoran Terbaru'
+                    : 'Pengajuan Setoran Terbaru yang Perlu Ditindaklanjuti'}
+                </h3>
+                <p className="text-xs text-slate-500">
+                  {isAdmin
+                    ? 'Pantauan status pengajuan dan jadwal timbangan yang diproses oleh Staff.'
+                    : 'Konfirmasi jadwal dan catat hasil timbangan aktual nasabah'}
+                </p>
               </div>
-              <Link
-                to="/deposit-requests"
-                className="text-xs font-bold text-emerald-700 hover:underline flex items-center gap-1"
-              >
-                <span>Buka Antarmuka Timbangan</span>
-                <ArrowUpRight className="w-3.5 h-3.5" />
-              </Link>
+              {isAdmin ? (
+                <Link
+                  to="/users?role=Staff"
+                  className="text-xs font-bold text-purple-700 hover:underline flex items-center gap-1"
+                >
+                  <span>Monitoring Akun Staff</span>
+                  <ArrowUpRight className="w-3.5 h-3.5" />
+                </Link>
+              ) : (
+                <Link
+                  to="/deposit-requests"
+                  className="text-xs font-bold text-emerald-700 hover:underline flex items-center gap-1"
+                >
+                  <span>Buka Antarmuka Timbangan</span>
+                  <ArrowUpRight className="w-3.5 h-3.5" />
+                </Link>
+              )}
             </div>
 
             {staffData?.recent_requests && staffData.recent_requests.length > 0 ? (
@@ -452,12 +568,18 @@ export default function Dashboard() {
                       </div>
                     </div>
 
-                    <Link
-                      to="/deposit-requests"
-                      className="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-all shadow-xs self-start sm:self-center"
-                    >
-                      Proses Timbangan
-                    </Link>
+                    {isAdmin ? (
+                      <span className="px-3 py-1 rounded-xl bg-slate-100 text-slate-600 text-xs font-semibold self-start sm:self-center">
+                        Read-Only
+                      </span>
+                    ) : (
+                      <Link
+                        to="/deposit-requests"
+                        className="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-all shadow-xs self-start sm:self-center"
+                      >
+                        Proses Timbangan
+                      </Link>
+                    )}
                   </div>
                 ))}
               </div>
@@ -579,6 +701,121 @@ export default function Dashboard() {
               </div>
             </div>
           </div>
+
+          {/* Admin-Only Account Monitoring Summary Section */}
+          {isAdmin && (
+            <div className="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200/80 shadow-xs space-y-5">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <h3 className="font-bold text-slate-900 text-base">
+                    Monitoring Akun Nasabah, Staff & Bendahara
+                  </h3>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    Ringkasan akun terdaftar yang dipantau secara read-only oleh Administrator.
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <Link
+                    to="/customers"
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-colors"
+                  >
+                    <span>Monitoring Nasabah</span>
+                    <ArrowUpRight className="w-3.5 h-3.5" />
+                  </Link>
+                  <Link
+                    to="/users"
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-colors"
+                  >
+                    <span>Lihat Semua Akun</span>
+                    <ArrowUpRight className="w-3.5 h-3.5" />
+                  </Link>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <Link
+                  to="/users?role=User"
+                  className="p-4 rounded-2xl bg-emerald-50/60 border border-emerald-200/70 hover:border-emerald-400 transition-colors flex items-center justify-between"
+                >
+                  <div>
+                    <p className="text-xs font-semibold text-emerald-800">Akun Nasabah</p>
+                    <p className="text-2xl font-extrabold text-emerald-900 mt-1">
+                      {accountCounts.nasabah}
+                    </p>
+                  </div>
+                  <Users2 className="w-8 h-8 text-emerald-600/80" />
+                </Link>
+
+                <Link
+                  to="/users?role=Staff"
+                  className="p-4 rounded-2xl bg-blue-50/60 border border-blue-200/70 hover:border-blue-400 transition-colors flex items-center justify-between"
+                >
+                  <div>
+                    <p className="text-xs font-semibold text-blue-800">Akun Staff</p>
+                    <p className="text-2xl font-extrabold text-blue-900 mt-1">
+                      {accountCounts.staff}
+                    </p>
+                  </div>
+                  <UserCog className="w-8 h-8 text-blue-600/80" />
+                </Link>
+
+                <Link
+                  to="/users?role=Bendahara"
+                  className="p-4 rounded-2xl bg-amber-50/60 border border-amber-200/70 hover:border-amber-400 transition-colors flex items-center justify-between"
+                >
+                  <div>
+                    <p className="text-xs font-semibold text-amber-800">Akun Bendahara</p>
+                    <p className="text-2xl font-extrabold text-amber-900 mt-1">
+                      {accountCounts.bendahara}
+                    </p>
+                  </div>
+                  <PiggyBank className="w-8 h-8 text-amber-600/80" />
+                </Link>
+              </div>
+
+              <div className="overflow-x-auto border border-slate-100 rounded-xl">
+                <table className="w-full text-left text-xs text-slate-600">
+                  <thead className="bg-slate-50 text-[11px] uppercase font-semibold text-slate-400 border-b border-slate-100">
+                    <tr>
+                      <th className="px-4 py-2.5">Nama</th>
+                      <th className="px-4 py-2.5">Email</th>
+                      <th className="px-4 py-2.5">Peran</th>
+                      <th className="px-4 py-2.5">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {monitoringUsers.slice(0, 6).map((u) => (
+                      <tr key={u.id} className="hover:bg-slate-50/60">
+                        <td className="px-4 py-2.5 font-semibold text-slate-900">{u.name}</td>
+                        <td className="px-4 py-2.5 text-slate-500">{u.email}</td>
+                        <td className="px-4 py-2.5 font-semibold">
+                          {(u.role || '').toLowerCase() === 'user' ? 'Nasabah' : u.role}
+                        </td>
+                        <td className="px-4 py-2.5">
+                          <span
+                            className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                              u.status === 'active'
+                                ? 'bg-emerald-50 text-emerald-700'
+                                : 'bg-rose-50 text-rose-700'
+                            }`}
+                          >
+                            {u.status === 'active' ? 'Aktif' : 'Nonaktif'}
+                          </span>
+                        </td>
+                      </tr>
+                    ))}
+                    {monitoringUsers.length === 0 && (
+                      <tr>
+                        <td colSpan="4" className="px-4 py-6 text-center text-slate-400">
+                          Belum ada data akun pengguna.
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
         </div>
       )}
 

@@ -96,18 +96,24 @@ Route::middleware([DevelopmentAuthMiddleware::class])->group(function () {
     Route::get('/waste', [WasteController::class, 'index']);
     Route::get('/waste/{id}', [WasteController::class, 'show']);
 
-    // Staff / Petugas Operasional Bank Sampah (Petugas & Administrator)
+    // Staff / Petugas Operasional Bank Sampah (Monitoring dashboard oleh Administrator)
     Route::middleware([RoleMiddleware::class . ':Administrator,Staff'])->prefix('staff')->group(function () {
         Route::get('/dashboard', [StaffPortalController::class, 'dashboard']);
+    });
+
+    Route::middleware([RoleMiddleware::class . ':Staff'])->prefix('staff')->group(function () {
         Route::get('/deposit-requests', [StaffPortalController::class, 'getDepositRequests']);
         Route::put('/deposit-requests/{id}/status', [StaffPortalController::class, 'updateRequestStatus']);
         Route::post('/deposit-requests/{id}/weigh-and-verify', [StaffPortalController::class, 'weighAndVerify']);
         Route::get('/warehouse-stock', [StaffPortalController::class, 'getWarehouseStock']);
     });
 
-    // Treasurer / Bendahara Keuangan & Penjualan Pengepul (Bendahara & Administrator)
+    // Treasurer / Bendahara Keuangan & Penjualan Pengepul (Monitoring dashboard oleh Administrator)
     Route::middleware([RoleMiddleware::class . ':Administrator,Bendahara'])->prefix('treasurer')->group(function () {
         Route::get('/dashboard', [TreasurerController::class, 'dashboard']);
+    });
+
+    Route::middleware([RoleMiddleware::class . ':Bendahara'])->prefix('treasurer')->group(function () {
         Route::get('/warehouse-stock', [TreasurerController::class, 'getWarehouseStock']);
         Route::get('/pengepul', [TreasurerController::class, 'getPengepul']);
         Route::post('/pengepul', [TreasurerController::class, 'createPengepul']);
@@ -124,50 +130,50 @@ Route::middleware([DevelopmentAuthMiddleware::class])->group(function () {
         Route::put('/withdrawals/{id}/process', [TreasurerController::class, 'processWithdrawal']);
     });
 
-    // Admin & Staff Operations (General Operational)
+    // Monitoring Umum & Nasabah (Administrator: read-only, Staff & Bendahara: operasional)
     Route::middleware([RoleMiddleware::class . ':Administrator,Staff,Bendahara'])->group(function () {
-        // Admin Dashboard Statistics & Visualizations
         Route::get('/dashboard', [DashboardController::class, 'index']);
-
-        // Customer Management
         Route::get('/customers', [CustomerController::class, 'index']);
         Route::get('/customers/{id}', [CustomerController::class, 'show']);
+    });
+
+    // Operasional Nasabah & Transaksi (Khusus Staff & Bendahara - Administrator read-only)
+    Route::middleware([RoleMiddleware::class . ':Staff,Bendahara'])->group(function () {
         Route::post('/customers', [CustomerController::class, 'store']);
         Route::put('/customers/{id}', [CustomerController::class, 'update']);
-        Route::delete('/customers/{id}', [CustomerController::class, 'destroy'])
-            ->middleware(RoleMiddleware::class . ':Administrator');
 
-        // Transactions Record
         Route::get('/transactions', [TransactionController::class, 'index']);
         Route::get('/transactions/{id}', [TransactionController::class, 'show']);
         Route::post('/transactions', [TransactionController::class, 'store']);
-        Route::delete('/transactions/{id}', [TransactionController::class, 'destroy'])
-            ->middleware(RoleMiddleware::class . ':Administrator');
     });
 
-    // Categories & Waste Management Write (Admin & Staff)
-    Route::middleware([RoleMiddleware::class . ':Administrator,Staff'])->group(function () {
+    // Categories & Waste Management Write (Staff Only)
+    Route::middleware([RoleMiddleware::class . ':Staff'])->group(function () {
         Route::post('/categories', [CategoryController::class, 'store']);
         Route::put('/categories/{id}', [CategoryController::class, 'update']);
-        Route::delete('/categories/{id}', [CategoryController::class, 'destroy'])
-            ->middleware(RoleMiddleware::class . ':Administrator');
-
         Route::post('/waste', [WasteController::class, 'store']);
         Route::put('/waste/{id}', [WasteController::class, 'update']);
-        Route::delete('/waste/{id}', [WasteController::class, 'destroy'])
-            ->middleware(RoleMiddleware::class . ':Administrator');
     });
 
-    // Reports & Analytics (Administrator & Bendahara only - Petugas cannot access)
-    Route::middleware([RoleMiddleware::class . ':Administrator,Bendahara'])->group(function () {
+    // Reports & Analytics (Bendahara Only)
+    Route::middleware([RoleMiddleware::class . ':Bendahara'])->group(function () {
         Route::get('/reports', [ReportController::class, 'index']);
         Route::get('/reports/summary', [ReportController::class, 'summary']);
     });
 
-    // User Management & System Settings (Administrator Only)
+    // Monitoring Akun Pengguna (Administrator Only - Read-Only)
     Route::middleware([RoleMiddleware::class . ':Administrator'])->group(function () {
         Route::get('/users', [UserController::class, 'index']);
         Route::get('/users/{id}', [UserController::class, 'show']);
+    });
+
+    // Disabled write/delete routes for read-only Administrator role
+    Route::middleware([RoleMiddleware::class . ':Disabled'])->group(function () {
+        Route::delete('/customers/{id}', [CustomerController::class, 'destroy']);
+        Route::delete('/transactions/{id}', [TransactionController::class, 'destroy']);
+        Route::delete('/categories/{id}', [CategoryController::class, 'destroy']);
+        Route::delete('/waste/{id}', [WasteController::class, 'destroy']);
+
         Route::post('/users', [UserController::class, 'store']);
         Route::put('/users/{id}', [UserController::class, 'update']);
         Route::delete('/users/{id}', [UserController::class, 'destroy']);

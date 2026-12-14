@@ -1,4 +1,3 @@
-import React from 'react';
 import { NavLink, Link } from 'react-router-dom';
 import {
   LayoutDashboard,
@@ -8,11 +7,7 @@ import {
   ReceiptText,
   BarChart3,
   UserCog,
-  Settings,
   LogOut,
-  Leaf,
-  ChevronRight,
-  ShieldAlert,
   Globe2,
   Truck,
   Boxes,
@@ -20,7 +15,6 @@ import {
   TrendingUp,
   Wallet,
   PiggyBank,
-  ShieldCheck,
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 
@@ -31,70 +25,77 @@ export default function Sidebar({ isOpen, onClose }) {
   const navItems = [
     {
       to: '/dashboard',
-      label: 'Dashboard',
+      label: isAdmin ? 'Dashboard Monitoring' : 'Dashboard',
       icon: LayoutDashboard,
       roles: ['Administrator', 'Staff', 'Bendahara'],
+    },
+    {
+      to: '/users',
+      label: 'Monitoring Akun',
+      icon: UserCog,
+      roles: ['Administrator'],
+      badge: 'Read-Only',
     },
     {
       to: '/deposit-requests',
       label: 'Pengajuan & Timbangan',
       icon: Truck,
-      roles: ['Administrator', 'Staff'],
+      roles: ['Staff'],
       badge: 'Operasional',
     },
     {
       to: '/transactions',
       label: 'Transaksi Penyetoran',
       icon: ReceiptText,
-      roles: ['Administrator', 'Staff', 'Bendahara'],
+      roles: ['Staff', 'Bendahara'],
     },
     {
       to: '/warehouse-stock',
       label: 'Stok Gudang',
       icon: Boxes,
-      roles: ['Administrator', 'Staff', 'Bendahara'],
+      roles: ['Staff', 'Bendahara'],
     },
     {
       to: '/waste-sales',
       label: 'Penjualan ke Pengepul',
       icon: TrendingUp,
-      roles: ['Administrator', 'Bendahara'],
+      roles: ['Bendahara'],
       badge: 'Penjualan',
     },
     {
       to: '/pengepul',
       label: 'Data Mitra Pengepul',
       icon: Building2,
-      roles: ['Administrator', 'Bendahara'],
+      roles: ['Bendahara'],
     },
     {
       to: '/expenses',
       label: 'Biaya Operasional',
       icon: Wallet,
-      roles: ['Administrator', 'Bendahara'],
+      roles: ['Bendahara'],
     },
     {
       to: '/treasury/profit-and-withdrawals',
       label: 'Bagi Hasil & Penarikan',
       icon: PiggyBank,
-      roles: ['Administrator', 'Bendahara'],
+      roles: ['Bendahara'],
       badge: 'SHU',
     },
     {
       to: '/waste',
       label: 'Data Jenis Sampah',
       icon: Trash2,
-      roles: ['Administrator', 'Staff'],
+      roles: ['Staff'],
     },
     {
       to: '/categories',
       label: 'Kategori Sampah',
       icon: FolderTree,
-      roles: ['Administrator', 'Staff'],
+      roles: ['Staff'],
     },
     {
       to: '/customers',
-      label: 'Nasabah / Mitra',
+      label: isAdmin ? 'Monitoring Nasabah' : 'Nasabah / Mitra',
       icon: Users2,
       roles: ['Administrator', 'Staff', 'Bendahara'],
     },
@@ -102,19 +103,7 @@ export default function Sidebar({ isOpen, onClose }) {
       to: '/reports',
       label: 'Laporan & Laba Rugi',
       icon: BarChart3,
-      roles: ['Administrator', 'Bendahara'],
-    },
-    {
-      to: '/users',
-      label: 'Manajemen Pengguna',
-      icon: UserCog,
-      roles: ['Administrator'],
-    },
-    {
-      to: '/settings',
-      label: 'Pengaturan Sistem',
-      icon: Settings,
-      roles: ['Administrator'],
+      roles: ['Bendahara'],
     },
   ];
 
@@ -175,7 +164,7 @@ export default function Sidebar({ isOpen, onClose }) {
 
           {navItems.map((item) => {
             const roleLower = (userRole || '').trim().toLowerCase();
-            if (item.roles && !item.roles.some((r) => r.toLowerCase() === roleLower) && !isAdmin) return null;
+            if (item.roles && !item.roles.some((r) => r.toLowerCase() === roleLower)) return null;
 
             return (
               <NavLink

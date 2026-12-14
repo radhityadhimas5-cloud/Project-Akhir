@@ -1,6 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { reviewAPI } from '../services/api';
+import RevealOnScroll from '../components/RevealOnScroll';
 import {
   Leaf,
   ArrowRight,
@@ -16,24 +17,22 @@ import {
   MessageSquarePlus,
   MessageSquareQuote,
   Send,
-  User,
   AlertCircle,
   Loader2,
   Building2,
   Users,
   Truck,
   Scale,
-  FileText,
   Mail,
   Phone,
   ShieldCheck,
-  Award,
   HeartHandshake,
 } from 'lucide-react';
 
 export default function Home() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [scrollProgress, setScrollProgress] = useState(0);
   const [activeDropdown, setActiveDropdown] = useState(null);
   const [currentSlide, setCurrentSlide] = useState(0);
   const navigate = useNavigate();
@@ -119,12 +118,16 @@ export default function Home() {
     setCurrentSlide((prev) => (prev + 1) % heroSlides.length);
   };
 
-  // Scroll detection for sticky navbar shadow
+  // Scroll detection for sticky navbar shadow & scroll progress
   useEffect(() => {
     const handleScroll = () => {
-      setScrolled(window.scrollY > 20);
+      const y = window.scrollY;
+      setScrolled(y > 20);
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      setScrollProgress(docHeight > 0 ? Math.min(100, (y / docHeight) * 100) : 0);
     };
-    window.addEventListener('scroll', handleScroll);
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
@@ -137,8 +140,10 @@ export default function Home() {
   };
 
   // Fetch dynamic reviews from API
-  const fetchReviews = async () => {
-    setLoadingReviews(true);
+  const fetchReviews = async (showLoader = true) => {
+    if (showLoader) {
+      setLoadingReviews(true);
+    }
     try {
       const res = await reviewAPI.getAll();
       if (res && res.data) {
@@ -152,7 +157,25 @@ export default function Home() {
   };
 
   useEffect(() => {
-    fetchReviews();
+    let active = true;
+    reviewAPI
+      .getAll()
+      .then((res) => {
+        if (active && res && res.data) {
+          setReviews(res.data);
+        }
+      })
+      .catch((err) => {
+        console.error('Gagal mengambil ulasan:', err);
+      })
+      .finally(() => {
+        if (active) {
+          setLoadingReviews(false);
+        }
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
   // Handle Review Submission
@@ -228,6 +251,10 @@ export default function Home() {
         className={`sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-slate-200/80 transition-all duration-300 ${scrolled ? 'py-2.5 shadow-md shadow-slate-900/5' : 'py-3.5'
           }`}
       >
+        <div
+          className="absolute bottom-0 left-0 h-[2px] bg-gradient-to-r from-emerald-500 to-teal-400 transition-[width] duration-150 ease-out"
+          style={{ width: `${scrollProgress}%` }}
+        />
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
           {/* Brand Logo with Slogan */}
           <Link to="/" className="flex items-center gap-3 group shrink-0">
@@ -631,7 +658,7 @@ export default function Home() {
       {/* 3. KEY STATS STRIP */}
       <div className="bg-slate-900 border-b border-slate-800 text-white py-6">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 text-center divide-y md:divide-y-0 md:divide-x divide-slate-800/80">
+          <RevealOnScroll className="grid grid-cols-2 md:grid-cols-4 gap-6 text-center divide-y md:divide-y-0 md:divide-x divide-slate-800/80">
             <div className="pt-2 md:pt-0">
               <div className="text-2xl sm:text-3xl font-black text-emerald-400 font-mono">100%</div>
               <div className="text-xs text-slate-400 font-medium mt-1">Transparan & Terpercaya</div>
@@ -648,16 +675,16 @@ export default function Home() {
               <div className="text-2xl sm:text-3xl font-black text-emerald-400 font-mono">0</div>
               <div className="text-xs text-slate-400 font-medium mt-1">Struk Transaksi</div>
             </div>
-          </div>
+          </RevealOnScroll>
         </div>
       </div>
 
       {/* 4. TENTANG KAMI */}
-      <section id="tentang-kami" className="py-20 md:py-28 bg-white border-b border-slate-100">
+      <section id="tentang-kami" className="py-20 md:py-28 bg-white border-b border-slate-100 overflow-hidden">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
             {/* Left Content */}
-            <div className="lg:col-span-7 space-y-6">
+            <RevealOnScroll direction="left" className="lg:col-span-7 space-y-6">
               <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold border border-emerald-200">
                 <Leaf className="w-3.5 h-3.5 text-emerald-600" />
                 <span>Tentang SampahPay</span>
@@ -671,7 +698,7 @@ export default function Home() {
 
               {/* 3 Value Pillars */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
-                <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
+                <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 hover:-translate-y-1 transition-transform duration-300">
                   <div className="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold mb-2.5">
                     <Scale className="w-5 h-5" />
                   </div>
@@ -681,7 +708,7 @@ export default function Home() {
                   </p>
                 </div>
 
-                <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
+                <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 hover:-translate-y-1 transition-transform duration-300">
                   <div className="w-9 h-9 rounded-xl bg-teal-100 text-teal-700 flex items-center justify-center font-bold mb-2.5">
                     <ShieldCheck className="w-5 h-5" />
                   </div>
@@ -691,7 +718,7 @@ export default function Home() {
                   </p>
                 </div>
 
-                <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
+                <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 hover:-translate-y-1 transition-transform duration-300">
                   <div className="w-9 h-9 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center font-bold mb-2.5">
                     <HeartHandshake className="w-5 h-5" />
                   </div>
@@ -701,10 +728,10 @@ export default function Home() {
                   </p>
                 </div>
               </div>
-            </div>
+            </RevealOnScroll>
 
             {/* Right Visual Image */}
-            <div className="lg:col-span-5 relative">
+            <RevealOnScroll direction="right" delay={120} className="lg:col-span-5 relative">
               <div className="relative rounded-3xl overflow-hidden shadow-2xl border-4 border-white">
                 <img
                   src="https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?w=800&auto=format&fit=crop&q=80"
@@ -718,7 +745,7 @@ export default function Home() {
                   </div>
                 </div>
               </div>
-            </div>
+            </RevealOnScroll>
           </div>
         </div>
       </section>
@@ -726,7 +753,7 @@ export default function Home() {
       {/* 5. LAYANAN */}
       <section id="layanan" className="py-20 md:py-28 bg-slate-50 border-b border-slate-200/80">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-2xl mx-auto mb-16 space-y-3">
+          <RevealOnScroll className="text-center max-w-2xl mx-auto mb-16 space-y-3">
             <span className="text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-100/80 px-3.5 py-1 rounded-full border border-emerald-200">
               Layanan Kami
             </span>
@@ -736,11 +763,12 @@ export default function Home() {
             <p className="text-sm text-slate-500">
               Solusi fleksibel yang disesuaikan untuk kenyamanan penyetoran sampah rumah tangga maupun operasional usaha.
             </p>
-          </div>
+          </RevealOnScroll>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             {/* Service 1: Pick Up */}
-            <div className="bg-white rounded-3xl p-8 border border-slate-200/90 shadow-sm hover:shadow-xl transition-all flex flex-col justify-between group">
+            <RevealOnScroll delay={0} className="h-full">
+            <div className="bg-white rounded-3xl p-8 border border-slate-200/90 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between group h-full">
               <div className="space-y-4">
                 <div className="w-14 h-14 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center group-hover:bg-emerald-600 group-hover:text-white transition-colors">
                   <Truck className="w-7 h-7" />
@@ -777,9 +805,11 @@ export default function Home() {
                 </button>
               </div>
             </div>
+            </RevealOnScroll>
 
             {/* Service 2: Drop Off */}
-            <div className="bg-white rounded-3xl p-8 border border-emerald-500/80 shadow-lg shadow-emerald-500/10 flex flex-col justify-between group relative">
+            <RevealOnScroll delay={120} className="h-full">
+            <div className="bg-white rounded-3xl p-8 border border-emerald-500/80 shadow-lg shadow-emerald-500/10 hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between group relative h-full">
               <div className="absolute -top-3 right-6 bg-emerald-600 text-white text-[10px] font-extrabold px-3 py-0.5 rounded-full uppercase tracking-wider shadow-sm">
                 Paling Praktis
               </div>
@@ -819,9 +849,11 @@ export default function Home() {
                 </button>
               </div>
             </div>
+            </RevealOnScroll>
 
             {/* Service 3: Digital Balance */}
-            <div className="bg-white rounded-3xl p-8 border border-slate-200/90 shadow-sm hover:shadow-xl transition-all flex flex-col justify-between group">
+            <RevealOnScroll delay={240} className="h-full">
+            <div className="bg-white rounded-3xl p-8 border border-slate-200/90 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between group h-full">
               <div className="space-y-4">
                 <div className="w-14 h-14 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center group-hover:bg-blue-600 group-hover:text-white transition-colors">
                   <Scale className="w-7 h-7" />
@@ -858,6 +890,7 @@ export default function Home() {
                 </button>
               </div>
             </div>
+            </RevealOnScroll>
           </div>
         </div>
       </section>
@@ -865,7 +898,7 @@ export default function Home() {
       {/* 6. SOLUSI KAMI */}
       <section id="solusi" className="py-20 md:py-28 bg-white border-b border-slate-100">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-2xl mx-auto mb-16 space-y-3">
+          <RevealOnScroll className="text-center max-w-2xl mx-auto mb-16 space-y-3">
             <span className="text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-100/80 px-3.5 py-1 rounded-full border border-emerald-200">
               Solusi Kami
             </span>
@@ -875,11 +908,12 @@ export default function Home() {
             <p className="text-sm text-slate-500">
               Dirancang untuk menjawab tantangan pengelolaan sampah dari lingkup keluarga hingga operasional lembaga.
             </p>
-          </div>
+          </RevealOnScroll>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             {/* Solution 1: Rumah Tangga */}
-            <div className="bg-slate-50/80 rounded-3xl p-8 border border-slate-200/90 hover:border-emerald-300 hover:bg-emerald-50/40 transition-all space-y-5">
+            <RevealOnScroll delay={0} className="h-full">
+            <div className="bg-slate-50/80 rounded-3xl p-8 border border-slate-200/90 hover:border-emerald-300 hover:bg-emerald-50/40 hover:-translate-y-1 transition-all duration-300 space-y-5 h-full">
               <div className="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold">
                 <Users className="w-6 h-6" />
               </div>
@@ -895,9 +929,11 @@ export default function Home() {
                 <li className="flex items-center gap-2">🌱 Tabungan bertambah dari sampah harian</li>
               </ul>
             </div>
+            </RevealOnScroll>
 
             {/* Solution 2: Bisnis & UMKM */}
-            <div className="bg-slate-50/80 rounded-3xl p-8 border border-slate-200/90 hover:border-emerald-300 hover:bg-emerald-50/40 transition-all space-y-5">
+            <RevealOnScroll delay={120} className="h-full">
+            <div className="bg-slate-50/80 rounded-3xl p-8 border border-slate-200/90 hover:border-emerald-300 hover:bg-emerald-50/40 hover:-translate-y-1 transition-all duration-300 space-y-5 h-full">
               <div className="w-12 h-12 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center font-bold">
                 <Building2 className="w-6 h-6" />
               </div>
@@ -913,9 +949,11 @@ export default function Home() {
                 <li className="flex items-center gap-2">🏢 Mendukung predikat usaha ramah lingkungan</li>
               </ul>
             </div>
+            </RevealOnScroll>
 
             {/* Solution 3: Pengurus Bank Sampah */}
-            <div className="bg-slate-50/80 rounded-3xl p-8 border border-slate-200/90 hover:border-emerald-300 hover:bg-emerald-50/40 transition-all space-y-5">
+            <RevealOnScroll delay={240} className="h-full">
+            <div className="bg-slate-50/80 rounded-3xl p-8 border border-slate-200/90 hover:border-emerald-300 hover:bg-emerald-50/40 hover:-translate-y-1 transition-all duration-300 space-y-5 h-full">
               <div className="w-12 h-12 rounded-2xl bg-purple-100 text-purple-700 flex items-center justify-center font-bold">
                 <Leaf className="w-6 h-6" />
               </div>
@@ -931,6 +969,7 @@ export default function Home() {
                 <li className="flex items-center gap-2">📊 Terhubung langsung ke pengepul besar</li>
               </ul>
             </div>
+            </RevealOnScroll>
           </div>
         </div>
       </section>
@@ -939,7 +978,7 @@ export default function Home() {
       <section id="testimoni" className="py-16 md:py-24 bg-slate-50 border-b border-slate-200/80">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Header & Write Review Action */}
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+          <RevealOnScroll className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
             <div className="max-w-2xl space-y-3">
               <span className="text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-100/80 px-3.5 py-1 rounded-full border border-emerald-200 inline-block">
                 Ulasan Nasabah
@@ -963,7 +1002,7 @@ export default function Home() {
               <MessageSquarePlus className="w-4 h-4" />
               <span>Tulis Ulasan Nasabah</span>
             </button>
-          </div>
+          </RevealOnScroll>
 
           {/* Review List Content */}
           {loadingReviews ? (
@@ -973,6 +1012,7 @@ export default function Home() {
             </div>
           ) : reviews.length === 0 ? (
             /* Empty State */
+            <RevealOnScroll direction="scale">
             <div className="bg-white rounded-3xl p-10 sm:p-14 border border-dashed border-slate-300 text-center max-w-xl mx-auto space-y-4 shadow-sm">
               <div className="w-16 h-16 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto shadow-inner">
                 <MessageSquareQuote className="w-8 h-8" />
@@ -995,13 +1035,14 @@ export default function Home() {
                 <span>Tulis Ulasan Pertama</span>
               </button>
             </div>
+            </RevealOnScroll>
           ) : (
             /* Reviews Grid */
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {reviews.map((rev, idx) => (
+                <RevealOnScroll key={rev.id || idx} delay={Math.min(idx * 100, 300)} className="h-full">
                 <div
-                  key={rev.id || idx}
-                  className="bg-white rounded-3xl p-7 border border-slate-200/90 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between group"
+                  className="bg-white rounded-3xl p-7 border border-slate-200/90 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between group h-full"
                 >
                   <div className="space-y-4">
                     {/* Rating Stars & Badge */}
@@ -1054,6 +1095,7 @@ export default function Home() {
                     )}
                   </div>
                 </div>
+                </RevealOnScroll>
               ))}
             </div>
           )}
@@ -1063,7 +1105,7 @@ export default function Home() {
       {/* 9. BLOG & EDUKASI */}
       <section id="blog" className="py-20 md:py-28 bg-white border-b border-slate-100">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-2xl mx-auto mb-16 space-y-3">
+          <RevealOnScroll className="text-center max-w-2xl mx-auto mb-16 space-y-3">
             <span className="text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-100/80 px-3.5 py-1 rounded-full border border-emerald-200">
               Blog & Edukasi
             </span>
@@ -1073,11 +1115,12 @@ export default function Home() {
             <p className="text-sm text-slate-500">
               Tips praktis pemilahan sampah bernilai jual, tren ekonomi sirkular, dan panduan gaya hidup bebas sampah.
             </p>
-          </div>
+          </RevealOnScroll>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             {/* Article 1 */}
-            <div className="bg-white rounded-3xl overflow-hidden border border-slate-200/90 shadow-xs hover:shadow-xl transition-all duration-300 flex flex-col group">
+            <RevealOnScroll delay={0} className="h-full">
+            <div className="bg-white rounded-3xl overflow-hidden border border-slate-200/90 shadow-xs hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col group h-full">
               <div className="h-48 overflow-hidden bg-slate-100 relative">
                 <img
                   src="https://images.unsplash.com/photo-1532996122724-e3c354a0b15b?w=600&auto=format&fit=crop&q=80"
@@ -1104,9 +1147,11 @@ export default function Home() {
                 </div>
               </div>
             </div>
+            </RevealOnScroll>
 
             {/* Article 2 */}
-            <div className="bg-white rounded-3xl overflow-hidden border border-slate-200/90 shadow-xs hover:shadow-xl transition-all duration-300 flex flex-col group">
+            <RevealOnScroll delay={120} className="h-full">
+            <div className="bg-white rounded-3xl overflow-hidden border border-slate-200/90 shadow-xs hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col group h-full">
               <div className="h-48 overflow-hidden bg-slate-100 relative">
                 <img
                   src="https://images.unsplash.com/photo-1611284446314-60a58ac0deb9?w=600&auto=format&fit=crop&q=80"
@@ -1133,9 +1178,11 @@ export default function Home() {
                 </div>
               </div>
             </div>
+            </RevealOnScroll>
 
             {/* Article 3 */}
-            <div className="bg-white rounded-3xl overflow-hidden border border-slate-200/90 shadow-xs hover:shadow-xl transition-all duration-300 flex flex-col group">
+            <RevealOnScroll delay={240} className="h-full">
+            <div className="bg-white rounded-3xl overflow-hidden border border-slate-200/90 shadow-xs hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col group h-full">
               <div className="h-48 overflow-hidden bg-slate-100 relative">
                 <img
                   src="https://images.unsplash.com/photo-1604187351574-c75ca79f5807?w=600&auto=format&fit=crop&q=80"
@@ -1162,16 +1209,17 @@ export default function Home() {
                 </div>
               </div>
             </div>
+            </RevealOnScroll>
           </div>
         </div>
       </section>
 
       {/* 10. KONTAK KAMI */}
-      <section id="kontak" className="py-20 md:py-28 bg-slate-50 border-b border-slate-200/80">
+      <section id="kontak" className="py-20 md:py-28 bg-slate-50 border-b border-slate-200/80 overflow-hidden">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
             {/* Contact Information Left */}
-            <div className="lg:col-span-5 space-y-6">
+            <RevealOnScroll direction="left" className="lg:col-span-5 space-y-6">
               <span className="text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-100/80 px-3.5 py-1 rounded-full border border-emerald-200 inline-block">
                 Kontak Kami
               </span>
@@ -1213,10 +1261,10 @@ export default function Home() {
                   </div>
                 </div>
               </div>
-            </div>
+            </RevealOnScroll>
 
             {/* Interactive Contact Form Right */}
-            <div className="lg:col-span-7 bg-white p-8 sm:p-10 rounded-3xl border border-slate-200/90 shadow-sm">
+            <RevealOnScroll direction="right" delay={120} className="lg:col-span-7 bg-white p-8 sm:p-10 rounded-3xl border border-slate-200/90 shadow-sm">
               <h3 className="text-lg sm:text-xl font-bold text-slate-900 mb-1">
                 Kirim Pesan / Permohonan Penjemputan
               </h3>
@@ -1303,7 +1351,7 @@ export default function Home() {
                   </button>
                 </form>
               )}
-            </div>
+            </RevealOnScroll>
           </div>
         </div>
       </section>

@@ -1,4 +1,3 @@
-import React from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import Home from '../pages/Home';
 import Login from '../pages/Login';
@@ -11,7 +10,6 @@ import CustomerDetails from '../pages/CustomerDetails';
 import Transactions from '../pages/Transactions';
 import Reports from '../pages/Reports';
 import UserManagement from '../pages/UserManagement';
-import Settings from '../pages/Settings';
 import DepositRequests from '../pages/DepositRequests';
 import WarehouseStock from '../pages/WarehouseStock';
 import PengepulManagement from '../pages/PengepulManagement';
@@ -64,31 +62,31 @@ export default function AppRoutes() {
       >
         <Route path="/dashboard" element={<Dashboard />} />
 
-        {/* Petugas & Admin: Penyetoran & Timbangan Operasional */}
+        {/* Petugas Operasional: Penyetoran & Timbangan */}
         <Route
           path="/deposit-requests"
           element={
-            <ProtectedRoute allowedRoles={['Administrator', 'Staff']}>
+            <ProtectedRoute allowedRoles={['Staff']}>
               <DepositRequests />
             </ProtectedRoute>
           }
         />
 
-        {/* Stok Gudang: Administrator, Staff, Bendahara */}
+        {/* Stok Gudang: Staff & Bendahara */}
         <Route
           path="/warehouse-stock"
           element={
-            <ProtectedRoute allowedRoles={['Administrator', 'Staff', 'Bendahara']}>
+            <ProtectedRoute allowedRoles={['Staff', 'Bendahara']}>
               <WarehouseStock />
             </ProtectedRoute>
           }
         />
 
-        {/* Bendahara & Admin: Penjualan Pengepul & Data Mitra Pengepul */}
+        {/* Bendahara: Penjualan Pengepul & Data Mitra Pengepul */}
         <Route
           path="/waste-sales"
           element={
-            <ProtectedRoute allowedRoles={['Administrator', 'Bendahara']}>
+            <ProtectedRoute allowedRoles={['Bendahara']}>
               <WasteSales />
             </ProtectedRoute>
           }
@@ -96,17 +94,17 @@ export default function AppRoutes() {
         <Route
           path="/pengepul"
           element={
-            <ProtectedRoute allowedRoles={['Administrator', 'Bendahara']}>
+            <ProtectedRoute allowedRoles={['Bendahara']}>
               <PengepulManagement />
             </ProtectedRoute>
           }
         />
 
-        {/* Bendahara & Admin: Biaya Operasional & Bagi Hasil (SHU) / Penarikan */}
+        {/* Bendahara: Biaya Operasional & Bagi Hasil (SHU) / Penarikan */}
         <Route
           path="/expenses"
           element={
-            <ProtectedRoute allowedRoles={['Administrator', 'Bendahara']}>
+            <ProtectedRoute allowedRoles={['Bendahara']}>
               <OperationalExpenses />
             </ProtectedRoute>
           }
@@ -114,17 +112,17 @@ export default function AppRoutes() {
         <Route
           path="/treasury/profit-and-withdrawals"
           element={
-            <ProtectedRoute allowedRoles={['Administrator', 'Bendahara']}>
+            <ProtectedRoute allowedRoles={['Bendahara']}>
               <ProfitSharingAndWithdrawals />
             </ProtectedRoute>
           }
         />
 
-        {/* Master Data Sampah & Kategori: Staff & Admin */}
+        {/* Master Data Sampah & Kategori: Staff Only */}
         <Route
           path="/waste"
           element={
-            <ProtectedRoute allowedRoles={['Administrator', 'Staff']}>
+            <ProtectedRoute allowedRoles={['Staff']}>
               <WasteManagement />
             </ProtectedRoute>
           }
@@ -132,28 +130,37 @@ export default function AppRoutes() {
         <Route
           path="/categories"
           element={
-            <ProtectedRoute allowedRoles={['Administrator', 'Staff']}>
+            <ProtectedRoute allowedRoles={['Staff']}>
               <Categories />
             </ProtectedRoute>
           }
         />
 
-        {/* Transaksi & Nasabah: Seluruh Peran Backoffice */}
+        {/* Nasabah: Administrator (Monitoring Read-Only), Staff & Bendahara (Operasional) */}
         <Route path="/customers" element={<Customers />} />
         <Route path="/customers/:id" element={<CustomerDetails />} />
-        <Route path="/transactions" element={<Transactions />} />
 
-        {/* Laporan & Laba Rugi: Administrator & Bendahara (Staff tidak memiliki akses) */}
+        {/* Transaksi Penyetoran: Staff & Bendahara */}
+        <Route
+          path="/transactions"
+          element={
+            <ProtectedRoute allowedRoles={['Staff', 'Bendahara']}>
+              <Transactions />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Laporan & Laba Rugi: Bendahara Only */}
         <Route
           path="/reports"
           element={
-            <ProtectedRoute allowedRoles={['Administrator', 'Bendahara']}>
+            <ProtectedRoute allowedRoles={['Bendahara']}>
               <Reports />
             </ProtectedRoute>
           }
         />
 
-        {/* Administrator Restricted Routes */}
+        {/* Administrator Monitoring Akun (Nasabah, Staff, Bendahara - Read-Only) */}
         <Route
           path="/users"
           element={
@@ -162,14 +169,7 @@ export default function AppRoutes() {
             </ProtectedRoute>
           }
         />
-        <Route
-          path="/settings"
-          element={
-            <ProtectedRoute adminOnly>
-              <Settings />
-            </ProtectedRoute>
-          }
-        />
+        <Route path="/settings" element={<Navigate to="/dashboard" replace />} />
       </Route>
 
       {/* Protected User (Customer) Portal Modules */}

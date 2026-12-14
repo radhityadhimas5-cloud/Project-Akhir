@@ -1,8 +1,7 @@
-import React, { useState, useEffect } from 'react';
-import { useParams, useNavigate, Link } from 'react-router-dom';
+import { useState, useEffect } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
 import {
   ArrowLeft,
-  Users2,
   Trash2,
   DollarSign,
   ReceiptText,
@@ -10,14 +9,12 @@ import {
   Mail,
   MapPin,
   Calendar,
-  Building2,
-  User,
   Printer,
   Plus,
   RefreshCw,
-  Clock,
 } from 'lucide-react';
 import { customerAPI } from '../services/api';
+import { useAuth } from '../contexts/AuthContext';
 import Loading from '../components/Loading';
 import StatCard from '../components/StatCard';
 import ReceiptModal from '../components/ReceiptModal';
@@ -28,6 +25,7 @@ export default function CustomerDetails() {
   const [customer, setCustomer] = useState(null);
   const [loading, setLoading] = useState(true);
   const [selectedReceipt, setSelectedReceipt] = useState(null);
+  const { isAdmin } = useAuth();
   const navigate = useNavigate();
 
   const loadCustomer = async () => {
@@ -45,9 +43,25 @@ export default function CustomerDetails() {
   };
 
   useEffect(() => {
-    if (id) {
-      loadCustomer();
-    }
+    if (!id) return;
+    let active = true;
+    customerAPI
+      .getById(id)
+      .then((res) => {
+        if (active && res.success && res.data) {
+          setCustomer(res.data);
+        }
+      })
+      .catch((err) => {
+        console.error('Error fetching customer details:', err);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
   }, [id]);
 
   if (loading) {
@@ -94,6 +108,11 @@ export default function CustomerDetails() {
         </div>
 
         <div className="flex items-center gap-2">
+          {isAdmin && (
+            <span className="px-2.5 py-1 rounded-xl text-[11px] font-bold bg-purple-50 text-purple-700 border border-purple-200">
+              Mode Monitoring (Read-Only)
+            </span>
+          )}
           <button
             onClick={loadCustomer}
             title="Muat Ulang"
@@ -101,13 +120,15 @@ export default function CustomerDetails() {
           >
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin text-emerald-600' : ''}`} />
           </button>
-          <button
-            onClick={() => navigate(`/transactions?customer_id=${customer.id}&create=true`)}
-            className="flex items-center gap-1.5 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs sm:text-sm font-semibold shadow-sm transition-all shadow-emerald-600/20 active:scale-95"
-          >
-            <Plus className="w-4 h-4" />
-            <span>Setor Sampah untuk Nasabah Ini</span>
-          </button>
+          {!isAdmin && (
+            <button
+              onClick={() => navigate(`/transactions?customer_id=${customer.id}&create=true`)}
+              className="flex items-center gap-1.5 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs sm:text-sm font-semibold shadow-sm transition-all shadow-emerald-600/20 active:scale-95"
+            >
+              <Plus className="w-4 h-4" />
+              <span>Setor Sampah untuk Nasabah Ini</span>
+            </button>
+          )}
         </div>
       </div>
 
