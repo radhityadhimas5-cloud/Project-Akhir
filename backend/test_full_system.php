@@ -110,7 +110,7 @@ echo "--- 4. Nasabah Workflow: Mengajukan Pencairan Tabungan (Withdrawal) ---\n"
 $mockWithdraw = Request::create('/api/user-portal/withdrawals', 'POST', [
     'amount' => 50000,
     'method' => 'Transfer Bank',
-    'destination_account' => 'BCA - 8830192831 a/n Ahmad Fauzi',
+    'destination_account' => 'BCA - 8830192831 a/n Nasabah SampahPay',
     'notes' => 'Pencairan sebagian tabungan hasil setoran sampah'
 ]);
 $mockWithdraw->attributes->set('auth_user', $nasabah);

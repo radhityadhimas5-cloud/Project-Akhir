@@ -760,7 +760,7 @@ export default function UserRewards() {
                 required
                 value={withdrawDestination}
                 onChange={(e) => setWithdrawDestination(e.target.value)}
-                placeholder="Contoh: BCA 1234567890 an. Ahmad Fauzi / DANA 0812-3456-7890"
+                placeholder="Contoh: BCA 1234567890 an. Budi Santoso / DANA 0812-3456-7890"
                 className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-800 focus:ring-2 focus:ring-emerald-500"
               />
             </div>

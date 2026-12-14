@@ -42,7 +42,7 @@ export default function DashboardLayout() {
         </main>
 
         <footer className="py-4 px-6 border-t border-slate-200/60 bg-white/50 text-center text-xs text-slate-400">
-          <p>© {new Date().getFullYear()} SampahPay. Beroperasi tanpa database permanen (In-Memory Temporary Storage).</p>
+          <p>© {new Date().getFullYear()} SampahPay. Sistem Pengelolaan Bank Sampah Digital.</p>
         </footer>
       </div>
     </div>

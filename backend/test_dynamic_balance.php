@@ -77,7 +77,7 @@ echo "4. Testing Pengajuan Penarikan Saldo oleh Nasabah (- Saldo Berkurang Seket
 $mockWdrReq = Request::create('/api/user-portal/withdrawals', 'POST', [
     'amount' => 15000,
     'method' => 'Transfer Bank',
-    'destination_account' => 'BCA 123456789 a/n Ahmad Fauzi',
+    'destination_account' => 'BCA 123456789 a/n Nasabah SampahPay',
     'notes' => 'Tarik saldo ke rekening BCA',
 ]);
 $mockWdrReq->attributes->set('auth_user', $nasabah);

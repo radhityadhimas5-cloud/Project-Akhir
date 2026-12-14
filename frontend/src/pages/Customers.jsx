@@ -339,7 +339,7 @@ export default function Customers() {
               type="text"
               value={formData.name}
               onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-              placeholder="Contoh: Ahmad Fauzi / PT Berkah Hijau"
+              placeholder="Contoh: Budi Santoso / PT Berkah Hijau"
               required
               className="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"
             />

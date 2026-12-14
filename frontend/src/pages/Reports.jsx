@@ -280,7 +280,7 @@ export default function Reports() {
             LAPORAN RESMI REKAPITULASI PENGELOLAAN BANK SAMPAH & DAUR ULANG
           </p>
           <p className="text-[11px] text-slate-400 mt-0.5">
-            Dicetak pada: {formatDateTime(new Date())} • Mode: Backend Temporary In-Memory System
+            Dicetak pada: {formatDateTime(new Date())}
           </p>
         </div>
 

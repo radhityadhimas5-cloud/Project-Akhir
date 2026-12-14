@@ -44,8 +44,8 @@ class UserPortalController extends Controller
         if (!is_array($user)) {
             $user = $this->userRepository->findByEmail('user@sampahpay.com') ?? [
                 'id' => 'USR-004',
-                'name' => 'Ahmad Fauzi',
-                'email' => 'user@sampahpay.com',
+                'name' => 'Nasabah SampahPay',
+                'email' => 'nasabah@sampahpay.com',
                 'phone' => '0812-3456-7890',
                 'role' => 'User',
             ];

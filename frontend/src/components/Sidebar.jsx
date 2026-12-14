@@ -159,10 +159,9 @@ export default function Sidebar({ isOpen, onClose }) {
                   if (window.innerWidth < 1024) onClose();
                 }}
                 className={({ isActive }) =>
-                  `flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-all group ${
-                    isActive
-                      ? 'bg-emerald-600 text-white shadow-sm shadow-emerald-600/30 font-bold'
-                      : 'text-slate-600 hover:text-emerald-700 hover:bg-emerald-50/70'
+                  `flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-all group ${isActive
+                    ? 'bg-emerald-600 text-white shadow-sm shadow-emerald-600/30 font-bold'
+                    : 'text-slate-600 hover:text-emerald-700 hover:bg-emerald-50/70'
                   }`
                 }
               >
@@ -178,9 +177,8 @@ export default function Sidebar({ isOpen, onClose }) {
 
                     {item.badge && (
                       <span
-                        className={`text-[9px] px-1.5 py-0.5 rounded-md font-extrabold uppercase ${
-                          isActive ? 'bg-white/20 text-white' : 'bg-emerald-100 text-emerald-800'
-                        }`}
+                        className={`text-[9px] px-1.5 py-0.5 rounded-md font-extrabold uppercase ${isActive ? 'bg-white/20 text-white' : 'bg-emerald-100 text-emerald-800'
+                          }`}
                       >
                         {item.badge}
                       </span>

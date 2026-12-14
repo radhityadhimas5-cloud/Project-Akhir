@@ -153,32 +153,6 @@ class UserRepository extends BaseTemporaryRepository
                 'created_at' => '2026-01-15T10:00:00Z',
                 'updated_at' => '2026-01-15T10:00:00Z',
             ],
-            [
-                'id' => 'USR-004',
-                'name' => 'Ahmad Fauzi',
-                'email' => 'user@sampahpay.com',
-                'customer_id' => 'CUST-001',
-                'password' => 'password123',
-                'role' => 'User',
-                'status' => 'active',
-                'avatar' => 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150&auto=format&fit=crop&q=80',
-                'phone' => '0812-3456-7890',
-                'created_at' => '2026-01-15T09:00:00Z',
-                'updated_at' => '2026-01-15T09:00:00Z',
-            ],
-            [
-                'id' => 'USR-005',
-                'name' => 'Dewi Sartika',
-                'email' => 'dewi.sartika@yahoo.com',
-                'customer_id' => 'CUST-002',
-                'password' => 'password123',
-                'role' => 'User',
-                'status' => 'active',
-                'avatar' => 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150&auto=format&fit=crop&q=80',
-                'phone' => '0819-8765-4321',
-                'created_at' => '2026-01-20T10:15:00Z',
-                'updated_at' => '2026-01-20T10:15:00Z',
-            ],
         ];
     }
 }
