@@ -5,7 +5,6 @@ import {
   FolderTree,
   Users2,
   ReceiptText,
-  BarChart3,
   UserCog,
   LogOut,
   Globe2,
@@ -13,7 +12,6 @@ import {
   Boxes,
   Building2,
   TrendingUp,
-  Wallet,
   PiggyBank,
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
@@ -47,13 +45,13 @@ export default function Sidebar({ isOpen, onClose }) {
       to: '/transactions',
       label: 'Transaksi Penyetoran',
       icon: ReceiptText,
-      roles: ['Staff', 'Bendahara'],
+      roles: ['Staff'],
     },
     {
       to: '/warehouse-stock',
       label: 'Stok Gudang',
       icon: Boxes,
-      roles: ['Staff', 'Bendahara'],
+      roles: ['Staff'],
     },
     {
       to: '/waste-sales',
@@ -69,17 +67,10 @@ export default function Sidebar({ isOpen, onClose }) {
       roles: ['Bendahara'],
     },
     {
-      to: '/expenses',
-      label: 'Biaya Operasional',
-      icon: Wallet,
-      roles: ['Bendahara'],
-    },
-    {
       to: '/treasury/profit-and-withdrawals',
-      label: 'Bagi Hasil & Penarikan',
+      label: 'Pencairan Saldo Nasabah',
       icon: PiggyBank,
       roles: ['Bendahara'],
-      badge: 'SHU',
     },
     {
       to: '/waste',
@@ -98,12 +89,6 @@ export default function Sidebar({ isOpen, onClose }) {
       label: isAdmin ? 'Monitoring Nasabah' : 'Nasabah / Mitra',
       icon: Users2,
       roles: ['Administrator', 'Staff', 'Bendahara'],
-    },
-    {
-      to: '/reports',
-      label: 'Laporan & Laba Rugi',
-      icon: BarChart3,
-      roles: ['Bendahara'],
     },
   ];
 

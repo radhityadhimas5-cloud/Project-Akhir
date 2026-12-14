@@ -114,6 +114,7 @@ Route::middleware([DevelopmentAuthMiddleware::class])->group(function () {
     });
 
     Route::middleware([RoleMiddleware::class . ':Bendahara'])->prefix('treasurer')->group(function () {
+        // Digunakan secara internal oleh form Penjualan ke Pengepul untuk memilih item sampah tersedia
         Route::get('/warehouse-stock', [TreasurerController::class, 'getWarehouseStock']);
         Route::get('/pengepul', [TreasurerController::class, 'getPengepul']);
         Route::post('/pengepul', [TreasurerController::class, 'createPengepul']);
@@ -121,11 +122,6 @@ Route::middleware([DevelopmentAuthMiddleware::class])->group(function () {
         Route::delete('/pengepul/{id}', [TreasurerController::class, 'deletePengepul']);
         Route::get('/sales', [TreasurerController::class, 'getSales']);
         Route::post('/sales', [TreasurerController::class, 'createSale']);
-        Route::get('/expenses', [TreasurerController::class, 'getExpenses']);
-        Route::post('/expenses', [TreasurerController::class, 'createExpense']);
-        Route::delete('/expenses/{id}', [TreasurerController::class, 'deleteExpense']);
-        Route::get('/profit-distributions', [TreasurerController::class, 'getProfitDistributions']);
-        Route::post('/profit-distributions', [TreasurerController::class, 'distributeProfit']);
         Route::get('/withdrawals', [TreasurerController::class, 'getWithdrawals']);
         Route::put('/withdrawals/{id}/process', [TreasurerController::class, 'processWithdrawal']);
     });
@@ -137,11 +133,14 @@ Route::middleware([DevelopmentAuthMiddleware::class])->group(function () {
         Route::get('/customers/{id}', [CustomerController::class, 'show']);
     });
 
-    // Operasional Nasabah & Transaksi (Khusus Staff & Bendahara - Administrator read-only)
+    // Operasional Nasabah (Staff & Bendahara)
     Route::middleware([RoleMiddleware::class . ':Staff,Bendahara'])->group(function () {
         Route::post('/customers', [CustomerController::class, 'store']);
         Route::put('/customers/{id}', [CustomerController::class, 'update']);
+    });
 
+    // Transaksi Penyetoran (Staff Only)
+    Route::middleware([RoleMiddleware::class . ':Staff'])->group(function () {
         Route::get('/transactions', [TransactionController::class, 'index']);
         Route::get('/transactions/{id}', [TransactionController::class, 'show']);
         Route::post('/transactions', [TransactionController::class, 'store']);
@@ -155,20 +154,22 @@ Route::middleware([DevelopmentAuthMiddleware::class])->group(function () {
         Route::put('/waste/{id}', [WasteController::class, 'update']);
     });
 
-    // Reports & Analytics (Bendahara Only)
-    Route::middleware([RoleMiddleware::class . ':Bendahara'])->group(function () {
-        Route::get('/reports', [ReportController::class, 'index']);
-        Route::get('/reports/summary', [ReportController::class, 'summary']);
-    });
-
     // Monitoring Akun Pengguna (Administrator Only - Read-Only)
     Route::middleware([RoleMiddleware::class . ':Administrator'])->group(function () {
         Route::get('/users', [UserController::class, 'index']);
         Route::get('/users/{id}', [UserController::class, 'show']);
     });
 
-    // Disabled write/delete routes for read-only Administrator role
+    // Disabled routes (removed features & read-only Administrator protections)
     Route::middleware([RoleMiddleware::class . ':Disabled'])->group(function () {
+        Route::get('/treasurer/expenses', [TreasurerController::class, 'getExpenses']);
+        Route::post('/treasurer/expenses', [TreasurerController::class, 'createExpense']);
+        Route::delete('/treasurer/expenses/{id}', [TreasurerController::class, 'deleteExpense']);
+        Route::get('/treasurer/profit-distributions', [TreasurerController::class, 'getProfitDistributions']);
+        Route::post('/treasurer/profit-distributions', [TreasurerController::class, 'distributeProfit']);
+        Route::get('/reports', [ReportController::class, 'index']);
+        Route::get('/reports/summary', [ReportController::class, 'summary']);
+
         Route::delete('/customers/{id}', [CustomerController::class, 'destroy']);
         Route::delete('/transactions/{id}', [TransactionController::class, 'destroy']);
         Route::delete('/categories/{id}', [CategoryController::class, 'destroy']);

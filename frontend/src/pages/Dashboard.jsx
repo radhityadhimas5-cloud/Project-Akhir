@@ -8,8 +8,8 @@ import {
   Calendar,
   Clock,
   ArrowUpRight,
+  ArrowDownLeft,
   TrendingUp,
-  Receipt,
   RefreshCw,
   Truck,
   Boxes,
@@ -19,6 +19,8 @@ import {
   Scale,
   UserCog,
   ShieldCheck,
+  Building2,
+  History,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import {
@@ -40,7 +42,7 @@ import { useAuth } from '../contexts/AuthContext';
 import StatCard from '../components/StatCard';
 import Loading from '../components/Loading';
 import ReceiptModal from '../components/ReceiptModal';
-import { formatRupiah, formatWeight } from '../utils/formatters';
+import { formatRupiah, formatWeight, formatDate } from '../utils/formatters';
 
 // Register ChartJS modules
 ChartJS.register(
@@ -177,23 +179,47 @@ export default function Dashboard() {
     ],
   };
 
-  // Treasurer Financial Bar Chart (Income vs Expense)
+  // Treasurer Financial Bar Chart (Cash, Customer Balance & Collector Sales)
+  const treasurerCashBalance =
+    treasurerData?.summary?.cash_balance ??
+    (treasurerData?.summary?.total_sales_income || 0) +
+      (treasurerData?.summary?.total_customer_balance || 0);
+
   const treasurerFinancialData = {
-    labels: ['Pemasukan Penjualan', 'HPP Modal Beli', 'Biaya Operasional', 'Laba Bersih'],
+    labels: ['Saldo Kas Bank Sampah', 'Total Saldo Nasabah', 'Penjualan Pengepul'],
     datasets: [
       {
         label: 'Nominal Keuangan (Rp)',
         data: [
+          treasurerCashBalance,
+          treasurerData?.summary?.total_customer_balance || 0,
           treasurerData?.summary?.total_sales_income || 0,
-          treasurerData?.summary?.total_cogs_sold || 0,
-          treasurerData?.summary?.total_operational_expenses || 0,
-          Math.max(0, treasurerData?.summary?.net_profit || 0),
         ],
-        backgroundColor: ['#10B981', '#3B82F6', '#EF4444', '#8B5CF6'],
+        backgroundColor: ['#059669', '#3B82F6', '#10B981'],
         borderRadius: 8,
       },
     ],
   };
+
+  // Merge recent financial activities for Bendahara (Collector Sales + Customer Balance Additions)
+  const recentFinancialTransactions = [
+    ...(treasurerData?.recent_sales || []).map((s) => ({
+      id: `sale-${s.id}`,
+      title: `Pembayaran pengepul${s.pengepul_name ? ` (${s.pengepul_name})` : ''}`,
+      date: s.created_at || s.sale_date,
+      amount: s.total_sale_amount || 0,
+      isIncoming: true,
+    })),
+    ...(treasurerData?.recent_customer_transactions || []).map((t) => ({
+      id: `trx-${t.id}`,
+      title: `Penambahan saldo nasabah${t.customer_name ? ` (${t.customer_name})` : ''}`,
+      date: t.created_at || t.date,
+      amount: t.total_amount || 0,
+      isIncoming: false,
+    })),
+  ]
+    .sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0))
+    .slice(0, 5);
 
   return (
     <div className="space-y-6">
@@ -270,66 +296,256 @@ export default function Dashboard() {
       {/* VIEW A: BENDAHARA / TREASURER DASHBOARD */}
       {isViewingTreasurer && (
         <div className="space-y-6">
-          {/* 6 KPI Cards for Treasurer */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
+          {/* Saldo Kas Hero Card */}
+          <div className="bg-gradient-to-br from-emerald-800 via-emerald-700 to-teal-800 rounded-3xl p-6 sm:p-7 text-white shadow-md flex items-start justify-between gap-4">
+            <div>
+              <p className="text-xs sm:text-sm font-semibold text-emerald-100">
+                Saldo Kas Bank Sampah
+              </p>
+              <p className="text-3xl sm:text-4xl font-black tracking-tight mt-2 font-mono">
+                {formatRupiah(treasurerCashBalance)}
+              </p>
+              <p className="text-xs text-emerald-100/80 mt-2">
+                Dana tersedia di kas bank sampah
+              </p>
+            </div>
+            <div className="w-11 h-11 rounded-2xl bg-white/15 backdrop-blur-sm flex items-center justify-center shrink-0">
+              <Wallet className="w-5 h-5 text-emerald-100" />
+            </div>
+          </div>
+
+          {/* 2 Core Summary Cards */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <StatCard
-              title="Total Pemasukan"
-              value={formatRupiah(treasurerData?.summary?.total_sales_income || 0)}
-              icon={DollarSign}
-              color="emerald"
-              subtitle="Dari penjualan pengepul"
-            />
-            <StatCard
-              title="Modal Beli (HPP)"
-              value={formatRupiah(treasurerData?.summary?.total_cogs_sold || 0)}
-              icon={Receipt}
-              color="blue"
-              subtitle="Sampah nasabah terjual"
-            />
-            <StatCard
-              title="Biaya Operasional"
-              value={formatRupiah(treasurerData?.summary?.total_operational_expenses || 0)}
-              icon={Wallet}
-              color="purple"
-              subtitle="BBM, upah, sewa gudang"
-            />
-            <StatCard
-              title="Keuntungan Bersih"
-              value={formatRupiah(treasurerData?.summary?.net_profit || 0)}
-              icon={TrendingUp}
-              color="emerald"
-              subtitle="Laba bersih bank sampah"
-            />
-            <StatCard
-              title="Total Stok Gudang"
-              value={formatWeight(treasurerData?.summary?.total_stock_kg || 0)}
-              icon={Boxes}
-              color="amber"
-              subtitle="Komoditas siap jual"
-            />
-            <StatCard
-              title="Saldo Seluruh Nasabah"
+              title="Total Saldo Nasabah"
               value={formatRupiah(treasurerData?.summary?.total_customer_balance || 0)}
-              icon={PiggyBank}
+              icon={Users2}
+              color="emerald"
+              subtitle="Akumulasi saldo tabungan nasabah"
+            />
+            <StatCard
+              title="Total Penjualan Pengepul"
+              value={formatRupiah(treasurerData?.summary?.total_sales_income || 0)}
+              icon={Truck}
               color="blue"
-              subtitle="Kewajiban tabungan nasabah"
+              subtitle="Pemasukan dari pembayaran pengepul"
             />
           </div>
 
-          {/* Treasurer Charts & Quick Shortcuts */}
+          {/* Menu Keuangan */}
+          <div className="space-y-3">
+            <h3 className="text-sm font-bold text-slate-900">Menu Keuangan</h3>
+            {isAdmin ? (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <Link
+                  to="/customers"
+                  className="p-5 rounded-2xl bg-white border border-slate-200/90 shadow-xs hover:border-emerald-300 hover:shadow-md transition-all flex items-start gap-4 group"
+                >
+                  <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                    <Wallet className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h4 className="text-sm font-bold text-slate-900 group-hover:text-emerald-700">
+                      Saldo Nasabah
+                    </h4>
+                    <p className="text-xs text-slate-500 mt-0.5">
+                      Pantau penambahan saldo dari setoran sampah.
+                    </p>
+                  </div>
+                </Link>
+
+                <div className="p-5 rounded-2xl bg-white border border-slate-200/90 shadow-xs flex items-start gap-4">
+                  <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+                    <DollarSign className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h4 className="text-sm font-bold text-slate-900">Pembayaran Pengepul</h4>
+                    <p className="text-xs text-slate-500 mt-0.5">
+                      Dikelola oleh akun Bendahara (read-only).
+                    </p>
+                  </div>
+                </div>
+
+                <div className="p-5 rounded-2xl bg-white border border-slate-200/90 shadow-xs flex items-start gap-4">
+                  <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+                    <PiggyBank className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h4 className="text-sm font-bold text-slate-900">Pencairan Saldo Nasabah</h4>
+                    <p className="text-xs text-slate-500 mt-0.5">
+                      {treasurerData?.summary?.pending_withdrawals_count || 0} permohonan menunggu verifikasi.
+                    </p>
+                  </div>
+                </div>
+
+                <Link
+                  to="/users?role=Bendahara"
+                  className="p-5 rounded-2xl bg-white border border-slate-200/90 shadow-xs hover:border-purple-300 hover:shadow-md transition-all flex items-start gap-4 group"
+                >
+                  <div className="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center shrink-0 group-hover:bg-purple-600 group-hover:text-white transition-colors">
+                    <ShieldCheck className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h4 className="text-sm font-bold text-slate-900 group-hover:text-purple-700">
+                      Monitoring Akun Bendahara
+                    </h4>
+                    <p className="text-xs text-slate-500 mt-0.5">
+                      Lihat detail akun bendahara terdaftar.
+                    </p>
+                  </div>
+                </Link>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <Link
+                  to="/customers"
+                  className="p-5 rounded-2xl bg-white border border-slate-200/90 shadow-xs hover:border-emerald-300 hover:shadow-md transition-all flex items-start gap-4 group"
+                >
+                  <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 group-hover:bg-emerald-600 group-hover:text-white transition-colors">
+                    <Wallet className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h4 className="text-sm font-bold text-slate-900 group-hover:text-emerald-700">
+                      Saldo Nasabah
+                    </h4>
+                    <p className="text-xs text-slate-500 mt-0.5">
+                      Pantau penambahan saldo dari setoran sampah.
+                    </p>
+                  </div>
+                </Link>
+
+                <Link
+                  to="/waste-sales"
+                  className="p-5 rounded-2xl bg-white border border-slate-200/90 shadow-xs hover:border-emerald-300 hover:shadow-md transition-all flex items-start gap-4 group"
+                >
+                  <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0 group-hover:bg-blue-600 group-hover:text-white transition-colors">
+                    <DollarSign className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h4 className="text-sm font-bold text-slate-900 group-hover:text-blue-700">
+                      Pembayaran Pengepul
+                    </h4>
+                    <p className="text-xs text-slate-500 mt-0.5">
+                      Catat pembayaran hasil penjualan sampah.
+                    </p>
+                  </div>
+                </Link>
+
+                <Link
+                  to="/treasury/profit-and-withdrawals"
+                  className="p-5 rounded-2xl bg-white border border-slate-200/90 shadow-xs hover:border-emerald-300 hover:shadow-md transition-all flex items-start gap-4 group"
+                >
+                  <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0 group-hover:bg-amber-600 group-hover:text-white transition-colors">
+                    <History className="w-5 h-5" />
+                  </div>
+                  <div className="flex-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <h4 className="text-sm font-bold text-slate-900 group-hover:text-amber-700">
+                        Pencairan Saldo Nasabah
+                      </h4>
+                      {(treasurerData?.summary?.pending_withdrawals_count || 0) > 0 && (
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">
+                          {treasurerData.summary.pending_withdrawals_count} Baru
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-xs text-slate-500 mt-0.5">
+                      Proses permohonan pencairan tabungan nasabah.
+                    </p>
+                  </div>
+                </Link>
+
+                <Link
+                  to="/pengepul"
+                  className="p-5 rounded-2xl bg-white border border-slate-200/90 shadow-xs hover:border-emerald-300 hover:shadow-md transition-all flex items-start gap-4 group"
+                >
+                  <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 group-hover:bg-emerald-600 group-hover:text-white transition-colors">
+                    <Building2 className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h4 className="text-sm font-bold text-slate-900 group-hover:text-emerald-700">
+                      Data Mitra Pengepul
+                    </h4>
+                    <p className="text-xs text-slate-500 mt-0.5">
+                      Kelola daftar mitra pengepul pembeli sampah.
+                    </p>
+                  </div>
+                </Link>
+              </div>
+            )}
+          </div>
+
+          {/* Chart & Recent Financial Transactions */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            {/* Financial Chart (7 cols) */}
-            <div className="lg:col-span-7 bg-white p-5 rounded-3xl border border-slate-200/80 shadow-xs">
+            {/* Transaksi Terbaru (7 cols) */}
+            <div className="lg:col-span-7 bg-white p-5 rounded-3xl border border-slate-200/80 shadow-xs space-y-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h3 className="font-semibold text-slate-900 text-sm">Transaksi Terbaru</h3>
+                  <p className="text-xs text-slate-400">
+                    Pembayaran pengepul dan penambahan saldo nasabah terkini
+                  </p>
+                </div>
+                <span className="p-1.5 rounded-lg bg-emerald-50 text-emerald-600">
+                  <History className="w-4 h-4" />
+                </span>
+              </div>
+
+              {recentFinancialTransactions.length > 0 ? (
+                <div className="divide-y divide-slate-100">
+                  {recentFinancialTransactions.map((item) => (
+                    <div key={item.id} className="py-3 flex items-center justify-between gap-3">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div
+                          className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
+                            item.isIncoming
+                              ? 'bg-emerald-50 text-emerald-600'
+                              : 'bg-blue-50 text-blue-600'
+                          }`}
+                        >
+                          {item.isIncoming ? (
+                            <ArrowDownLeft className="w-4 h-4" />
+                          ) : (
+                            <ArrowUpRight className="w-4 h-4" />
+                          )}
+                        </div>
+                        <div className="min-w-0">
+                          <p className="text-xs sm:text-sm font-semibold text-slate-900 truncate">
+                            {item.title}
+                          </p>
+                          <p className="text-[11px] text-slate-400">{formatDate(item.date)}</p>
+                        </div>
+                      </div>
+                      <span
+                        className={`text-xs sm:text-sm font-bold font-mono shrink-0 ${
+                          item.isIncoming ? 'text-emerald-600' : 'text-slate-800'
+                        }`}
+                      >
+                        {item.isIncoming ? '+' : ''}
+                        {formatRupiah(item.amount)}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-xs text-slate-400 text-center py-8">
+                  Belum ada transaksi keuangan terbaru.
+                </p>
+              )}
+            </div>
+
+            {/* Ringkasan Grafik Kas & Pemasukan (5 cols) */}
+            <div className="lg:col-span-5 bg-white p-5 rounded-3xl border border-slate-200/80 shadow-xs">
               <div className="flex items-center justify-between mb-4">
                 <div>
-                  <h3 className="font-semibold text-slate-900 text-sm">Struktur Keuangan & Arus Kas</h3>
-                  <p className="text-xs text-slate-400">Komparasi pendapatan, modal, operasional, dan laba bersih</p>
+                  <h3 className="font-semibold text-slate-900 text-sm">Ringkasan Kas & Saldo</h3>
+                  <p className="text-xs text-slate-400">Komparasi kas, saldo nasabah, & penjualan</p>
                 </div>
                 <span className="p-1.5 rounded-lg bg-emerald-50 text-emerald-600">
                   <TrendingUp className="w-4 h-4" />
                 </span>
               </div>
-              <div className="h-64">
+              <div className="h-60">
                 <Bar
                   data={treasurerFinancialData}
                   options={{
@@ -350,124 +566,6 @@ export default function Dashboard() {
                 />
               </div>
             </div>
-
-            {/* Quick Actions for Treasurer / Read-Only Monitoring Cards for Admin (5 cols) */}
-            {isAdmin ? (
-              <div className="lg:col-span-5 grid grid-cols-2 gap-3.5">
-                <div className="p-5 rounded-3xl bg-white border border-slate-200/90 shadow-xs flex flex-col justify-between">
-                  <div className="w-10 h-10 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-3">
-                    <TrendingUp className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <h4 className="text-xs font-bold text-slate-900">Penjualan Pengepul</h4>
-                    <p className="text-[11px] text-slate-500 mt-0.5">
-                      Dikelola oleh akun Bendahara (read-only)
-                    </p>
-                  </div>
-                </div>
-
-                <div className="p-5 rounded-3xl bg-white border border-slate-200/90 shadow-xs flex flex-col justify-between">
-                  <div className="w-10 h-10 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center mb-3">
-                    <Boxes className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <h4 className="text-xs font-bold text-slate-900">Stok Gudang</h4>
-                    <p className="text-[11px] text-slate-500 mt-0.5">
-                      {formatWeight(treasurerData?.summary?.total_stock_kg || 0)} siap jual
-                    </p>
-                  </div>
-                </div>
-
-                <div className="p-5 rounded-3xl bg-white border border-slate-200/90 shadow-xs flex flex-col justify-between">
-                  <div className="w-10 h-10 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mb-3">
-                    <Wallet className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <h4 className="text-xs font-bold text-slate-900">Biaya Operasional</h4>
-                    <p className="text-[11px] text-slate-500 mt-0.5">
-                      {formatRupiah(treasurerData?.summary?.total_operational_expenses || 0)} tercatat
-                    </p>
-                  </div>
-                </div>
-
-                <Link
-                  to="/users?role=Bendahara"
-                  className="p-5 rounded-3xl bg-white border border-slate-200/90 shadow-xs hover:border-purple-300 hover:shadow-md transition-all flex flex-col justify-between group"
-                >
-                  <div className="w-10 h-10 rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center mb-3 group-hover:bg-purple-600 group-hover:text-white transition-colors">
-                    <ShieldCheck className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <h4 className="text-xs font-bold text-slate-900 group-hover:text-purple-700">
-                      Monitoring Akun Bendahara
-                    </h4>
-                    <p className="text-[11px] text-slate-400 mt-0.5">Lihat detail akun bendahara</p>
-                  </div>
-                </Link>
-              </div>
-            ) : (
-              <div className="lg:col-span-5 grid grid-cols-2 gap-3.5">
-                <Link
-                  to="/waste-sales"
-                  className="p-5 rounded-3xl bg-white border border-slate-200/90 shadow-xs hover:border-emerald-300 hover:shadow-md transition-all flex flex-col justify-between group"
-                >
-                  <div className="w-10 h-10 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-3 group-hover:bg-emerald-600 group-hover:text-white transition-colors">
-                    <TrendingUp className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <h4 className="text-xs font-bold text-slate-900 group-hover:text-emerald-700">
-                      Jual Sampah ke Pengepul
-                    </h4>
-                    <p className="text-[11px] text-slate-400 mt-0.5">Catat penjualan & potong stok</p>
-                  </div>
-                </Link>
-
-                <Link
-                  to="/warehouse-stock"
-                  className="p-5 rounded-3xl bg-white border border-slate-200/90 shadow-xs hover:border-emerald-300 hover:shadow-md transition-all flex flex-col justify-between group"
-                >
-                  <div className="w-10 h-10 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center mb-3 group-hover:bg-amber-600 group-hover:text-white transition-colors">
-                    <Boxes className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <h4 className="text-xs font-bold text-slate-900 group-hover:text-amber-700">
-                      Cek Stok Gudang
-                    </h4>
-                    <p className="text-[11px] text-slate-400 mt-0.5">Pantau kg siap jual</p>
-                  </div>
-                </Link>
-
-                <Link
-                  to="/expenses"
-                  className="p-5 rounded-3xl bg-white border border-slate-200/90 shadow-xs hover:border-emerald-300 hover:shadow-md transition-all flex flex-col justify-between group"
-                >
-                  <div className="w-10 h-10 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mb-3 group-hover:bg-rose-600 group-hover:text-white transition-colors">
-                    <Wallet className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <h4 className="text-xs font-bold text-slate-900 group-hover:text-rose-700">
-                      Biaya Operasional
-                    </h4>
-                    <p className="text-[11px] text-slate-400 mt-0.5">Catat BBM & upah sortir</p>
-                  </div>
-                </Link>
-
-                <Link
-                  to="/treasury/profit-and-withdrawals"
-                  className="p-5 rounded-3xl bg-white border border-slate-200/90 shadow-xs hover:border-emerald-300 hover:shadow-md transition-all flex flex-col justify-between group"
-                >
-                  <div className="w-10 h-10 rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center mb-3 group-hover:bg-purple-600 group-hover:text-white transition-colors">
-                    <PiggyBank className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <h4 className="text-xs font-bold text-slate-900 group-hover:text-purple-700">
-                      Bagi Hasil & Penarikan
-                    </h4>
-                    <p className="text-[11px] text-slate-400 mt-0.5">Cairkan saldo & SHU</p>
-                  </div>
-                </Link>
-              </div>
-            )}
           </div>
         </div>
       )}

@@ -99,14 +99,19 @@ class TreasurerController extends Controller
         // Pending Withdrawals Count
         $pendingWithdrawals = count(array_filter($withdrawals, fn($w) => ($w['status'] ?? '') === 'Menunggu Persetujuan'));
 
-        usort($sales, fn($a, $b) => strtotime($b['created_at']) <=> strtotime($a['created_at']));
-        usort($expenses, fn($a, $b) => strtotime($b['created_at']) <=> strtotime($a['created_at']));
+        usort($sales, fn($a, $b) => strtotime($b['created_at'] ?? $b['sale_date'] ?? '') <=> strtotime($a['created_at'] ?? $a['sale_date'] ?? ''));
+        usort($expenses, fn($a, $b) => strtotime($b['created_at'] ?? '') <=> strtotime($a['created_at'] ?? ''));
+        usort($withdrawals, fn($a, $b) => strtotime($b['requested_at'] ?? $b['created_at'] ?? '') <=> strtotime($a['requested_at'] ?? $a['created_at'] ?? ''));
+        usort($transactions, fn($a, $b) => strtotime($b['created_at'] ?? $b['date'] ?? '') <=> strtotime($a['created_at'] ?? $a['date'] ?? ''));
+
+        $cashBalance = $totalSalesIncome + $totalCustomerBalance;
 
         return response()->json([
             'success' => true,
             'message' => 'Treasurer dashboard data loaded successfully.',
             'data' => [
                 'summary' => [
+                    'cash_balance' => $cashBalance,
                     'total_sales_income' => $totalSalesIncome,
                     'total_waste_purchase_cost' => $totalWastePurchaseCost,
                     'total_cogs_sold' => $totalCogsSold,
@@ -119,6 +124,8 @@ class TreasurerController extends Controller
                     'pending_withdrawals_count' => $pendingWithdrawals,
                 ],
                 'recent_sales' => array_slice($sales, 0, 5),
+                'recent_withdrawals' => array_slice($withdrawals, 0, 5),
+                'recent_customer_transactions' => array_slice($transactions, 0, 5),
                 'recent_expenses' => array_slice($expenses, 0, 5),
                 'stock_summary' => $stock,
             ],

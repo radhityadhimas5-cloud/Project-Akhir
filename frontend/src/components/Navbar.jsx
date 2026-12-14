@@ -1,10 +1,9 @@
-import React from 'react';
-import { Menu, Bell, Plus, User, Shield, HelpCircle } from 'lucide-react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Menu, Plus } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 
 export default function Navbar({ onToggleSidebar, title = 'Dashboard' }) {
-  const { user, isAdmin, logout } = useAuth();
+  const { user, isAdmin, isStaff } = useAuth();
   const navigate = useNavigate();
 
   return (
@@ -28,14 +27,16 @@ export default function Navbar({ onToggleSidebar, title = 'Dashboard' }) {
 
       {/* Right Controls */}
       <div className="flex items-center gap-2 sm:gap-3">
-        {/* Quick Action: New Transaction Button */}
-        <button
-          onClick={() => navigate('/transactions?create=true')}
-          className="flex items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs sm:text-sm font-semibold shadow-sm transition-all shadow-emerald-600/20 active:scale-95"
-        >
-          <Plus className="w-4 h-4" />
-          <span className="hidden sm:inline">Setor Sampah</span>
-        </button>
+        {/* Quick Action: New Transaction Button (Staff Only) */}
+        {isStaff && !isAdmin && (
+          <button
+            onClick={() => navigate('/transactions?create=true')}
+            className="flex items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs sm:text-sm font-semibold shadow-sm transition-all shadow-emerald-600/20 active:scale-95"
+          >
+            <Plus className="w-4 h-4" />
+            <span className="hidden sm:inline">Setor Sampah</span>
+          </button>
+        )}
 
         {/* Database-Free Indicator Pill */}
         <div

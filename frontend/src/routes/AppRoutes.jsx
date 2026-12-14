@@ -8,13 +8,11 @@ import Categories from '../pages/Categories';
 import Customers from '../pages/Customers';
 import CustomerDetails from '../pages/CustomerDetails';
 import Transactions from '../pages/Transactions';
-import Reports from '../pages/Reports';
 import UserManagement from '../pages/UserManagement';
 import DepositRequests from '../pages/DepositRequests';
 import WarehouseStock from '../pages/WarehouseStock';
 import PengepulManagement from '../pages/PengepulManagement';
 import WasteSales from '../pages/WasteSales';
-import OperationalExpenses from '../pages/OperationalExpenses';
 import ProfitSharingAndWithdrawals from '../pages/ProfitSharingAndWithdrawals';
 import ProtectedRoute from './ProtectedRoute';
 import { useAuth } from '../contexts/AuthContext';
@@ -72,11 +70,11 @@ export default function AppRoutes() {
           }
         />
 
-        {/* Stok Gudang: Staff & Bendahara */}
+        {/* Stok Gudang: Staff Only */}
         <Route
           path="/warehouse-stock"
           element={
-            <ProtectedRoute allowedRoles={['Staff', 'Bendahara']}>
+            <ProtectedRoute allowedRoles={['Staff']}>
               <WarehouseStock />
             </ProtectedRoute>
           }
@@ -100,15 +98,8 @@ export default function AppRoutes() {
           }
         />
 
-        {/* Bendahara: Biaya Operasional & Bagi Hasil (SHU) / Penarikan */}
-        <Route
-          path="/expenses"
-          element={
-            <ProtectedRoute allowedRoles={['Bendahara']}>
-              <OperationalExpenses />
-            </ProtectedRoute>
-          }
-        />
+        {/* Bendahara: Pencairan Saldo Nasabah */}
+        <Route path="/expenses" element={<Navigate to="/dashboard" replace />} />
         <Route
           path="/treasury/profit-and-withdrawals"
           element={
@@ -140,25 +131,18 @@ export default function AppRoutes() {
         <Route path="/customers" element={<Customers />} />
         <Route path="/customers/:id" element={<CustomerDetails />} />
 
-        {/* Transaksi Penyetoran: Staff & Bendahara */}
+        {/* Transaksi Penyetoran: Staff Only */}
         <Route
           path="/transactions"
           element={
-            <ProtectedRoute allowedRoles={['Staff', 'Bendahara']}>
+            <ProtectedRoute allowedRoles={['Staff']}>
               <Transactions />
             </ProtectedRoute>
           }
         />
 
-        {/* Laporan & Laba Rugi: Bendahara Only */}
-        <Route
-          path="/reports"
-          element={
-            <ProtectedRoute allowedRoles={['Bendahara']}>
-              <Reports />
-            </ProtectedRoute>
-          }
-        />
+        {/* Laporan & Laba Rugi dihapus - redirect ke dashboard */}
+        <Route path="/reports" element={<Navigate to="/dashboard" replace />} />
 
         {/* Administrator Monitoring Akun (Nasabah, Staff, Bendahara - Read-Only) */}
         <Route

@@ -15,12 +15,11 @@ export default function DashboardLayout() {
     if (pathname.startsWith('/waste-sales')) return 'Penjualan ke Pengepul';
     if (pathname.startsWith('/pengepul')) return 'Data Mitra Pengepul';
     if (pathname.startsWith('/expenses')) return 'Biaya Operasional';
-    if (pathname.startsWith('/treasury')) return 'Bagi Hasil & Penarikan Saldo';
+    if (pathname.startsWith('/treasury')) return 'Pencairan Saldo Nasabah';
     if (pathname.startsWith('/waste')) return 'Manajemen Jenis Sampah';
     if (pathname.startsWith('/categories')) return 'Kategori Sampah Daur Ulang';
     if (pathname.startsWith('/customers')) return 'Monitoring Nasabah & Mitra';
     if (pathname.startsWith('/transactions')) return 'Transaksi Penyetoran Sampah';
-    if (pathname.startsWith('/reports')) return 'Laporan & Statistik Pengelolaan';
     if (pathname.startsWith('/users')) return 'Monitoring Akun (Nasabah, Staff & Bendahara)';
     if (pathname.startsWith('/settings')) return 'Dashboard Ikhtisar';
     return 'SampahPay';
